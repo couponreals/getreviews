@@ -43,6 +43,8 @@ def read_md(path):
     if isinstance(d, str):
         d = datetime.strptime(d, "%Y-%m-%d").date()
     meta["date"] = d or date.today()
+    if not meta.get("image") and (ROOT / "static/images" / f"{meta['slug']}.jpg").exists():
+        meta["image"] = f"/images/{meta['slug']}.jpg"
     if "updated" in meta and isinstance(meta["updated"], str):
         meta["updated"] = datetime.strptime(meta["updated"], "%Y-%m-%d").date()
     return meta
@@ -102,11 +104,18 @@ def social_links():
     return " · ".join(out)
 
 
-def layout(title, body, *, description=None, path="/", active="", og_type="website", extra_head=""):
+def layout(title, body, *, description=None, path="/", active="", og_type="website", extra_head="", image=None):
     full_title = title if title == SITE["name"] else f"{title} | {SITE['name']}"
     desc = description or SITE["description"]
     canonical = SITE["url"].rstrip("/") + path
     soc = social_links()
+    img_tags = ""
+    if image:
+        img_url = SITE["url"].rstrip("/") + image
+        img_tags = (f'<meta property="og:image" content="{img_url}">\n'
+                    '<meta property="og:image:width" content="1200">\n'
+                    '<meta property="og:image:height" content="630">\n'
+                    f'<meta name="twitter:image" content="{img_url}">\n')
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -120,7 +129,8 @@ def layout(title, body, *, description=None, path="/", active="", og_type="websi
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:type" content="{og_type}">
 <meta property="og:url" content="{canonical}">
-<meta name="twitter:card" content="summary">
+<meta name="twitter:card" content="{'summary_large_image' if image else 'summary'}">
+{img_tags}
 <meta name="theme-color" content="#0f5c4a">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="alternate" type="application/rss+xml" title="{esc(SITE['name'])}" href="/feed.xml">
@@ -180,7 +190,7 @@ def post_card(p, size=""):
     c = CATS[p["category"]]
     return f"""<article class="card {size}" data-slug="{p['slug']}">
   <a class="card-link" href="/{p['slug']}/">
-    <div class="card-art cat-{c['slug']}"><span>{p.get('icon') or c['icon']}</span></div>
+    {f'<div class="card-art card-img cat-{c["slug"]}"><img src="{p["image"]}" alt="" loading="lazy" width="1200" height="630"></div>' if p.get("image") else f'<div class="card-art cat-{c["slug"]}"><span>{p.get("icon") or c["icon"]}</span></div>'}
     <div class="card-body">
       <span class="eyebrow">{esc(c['name'])}</span>
       <h3>{esc(p['title'])}</h3>
@@ -332,6 +342,8 @@ def build_post(p):
           "author": {"@type": "Organization", "name": SITE["name"]},
           "publisher": {"@type": "Organization", "name": SITE["name"]},
           "mainEntityOfPage": f"{SITE['url']}/{p['slug']}/"}
+    if p.get("image"):
+        ld["image"] = SITE["url"].rstrip("/") + p["image"]
     body = f"""
 <article class="post">
   <header class="post-head cat-{c['slug']}">
@@ -347,6 +359,7 @@ def build_post(p):
     </div>
   </header>
   <div class="wrap narrow post-body">
+    {f'<figure class="post-cover"><img src="{p["image"]}" alt="{esc(p.get("image_alt") or p["title"])}" width="1200" height="630"></figure>' if p.get("image") else ''}
     <p class="disclosure-note">Some links may earn us a commission at no cost to you. <a href="/disclosure/">How we make money</a>.</p>
     {toc_html(p['toc'])}
     <div class="prose">{p['html']}</div>
@@ -362,7 +375,7 @@ def build_post(p):
 </section>"""
     write(f"{p['slug']}/index.html", layout(p["title"], body, description=p["description"],
           path=f"/{p['slug']}/", active=c["slug"], og_type="article",
-          extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>'))
+          extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>', image=p.get("image")))
 
 
 def build_page(p):

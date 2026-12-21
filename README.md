@@ -40,3 +40,14 @@ python -m http.server -d _site 8000
 - `static/` — CSS, JavaScript, favicon
 - `content/posts/` — bài viết · `content/pages/` — trang cố định
 - `.github/workflows/deploy.yml` — tự động build và đăng lên GitHub Pages
+
+## Ảnh bìa bài viết
+Mỗi bài có ảnh bìa 1200×630 tại `static/images/<ten-bai>.jpg`. Ảnh này hiện ở đầu bài, trên thẻ bài và khi chia sẻ lên Facebook/X (og:image). Tạo ảnh cho bài mới:
+```bash
+pip install pillow
+python tools/make_cover.py content/posts/ten-bai-viet.md
+```
+Có thể thêm `image_alt: "mô tả ảnh"` trong phần đầu bài.
+
+## Kế hoạch từ khoá
+`plan/keywords.csv` liệt kê từ khoá cho từng ngày. Mỗi ngày một bài được viết theo dòng `planned` sớm nhất, rồi đổi thành `published`.
