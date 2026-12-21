@@ -1,0 +1,35 @@
+# Site settings for GetReviews — edit these, then rebuild (python build.py)
+name: GetReviews
+domain: getreviews.com
+url: https://getreviews.com
+tagline: Honest money advice, tested before we recommend it.
+description: GetReviews reviews legit ways to earn extra money, save on everyday spending and find free stuff — with plain-English guides and no hype.
+contact_email: hello@getreviews.com
+
+# Newsletter: paste the form "action" URL from your email provider
+# (Mailchimp, ConvertKit, Buttondown...). Leave empty to show "coming soon".
+newsletter_action: ""
+
+social:
+  pinterest: ""
+  facebook: ""
+  instagram: ""
+  x: ""
+
+categories:
+  - slug: earn-money
+    name: Earn Money
+    icon: "💵"
+    blurb: Side hustles, work-from-home ideas and quick ways to bring in extra cash — with the scams filtered out.
+  - slug: save-money
+    name: Save Money
+    icon: "🐷"
+    blurb: Cut bills, groceries and everyday costs with simple habits that add up.
+  - slug: free-stuff
+    name: Free Stuff
+    icon: "🎁"
+    blurb: Legit freebies, free entertainment and community resources worth knowing about.
+  - slug: store-guides
+    name: Store Guides
+    icon: "🛒"
+    blurb: How to shop smarter — coupons, cashback, price matching and store policies.
