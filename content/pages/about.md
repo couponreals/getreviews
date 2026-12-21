@@ -47,6 +47,16 @@ How to use coupons, cashback, price matching and store policies to pay less for 
 
 We're not financial advisors, and nothing on this site is personal financial, tax or legal advice. Our guides are a starting point. For big decisions, such as debt, taxes or investing, talk to a qualified professional.
 
+## Follow GetsReview
+
+Get quick money tips, new freebies and fresh guides where you already spend your time:
+
+- **[Facebook](https://www.facebook.com/GetsReview)** for new guides and community questions
+- **[Instagram](https://www.instagram.com/getsreview24/)** for quick tips in pictures
+- **[Pinterest](https://www.pinterest.com/getsreview/)** for checklists and guides you can save for later
+- **[TikTok](https://www.tiktok.com/@getsreview)** for short, simple money hacks
+- **[YouTube](https://www.youtube.com/channel/UCCRHkXqK9thVWbz2xELgg4g)** for step-by-step video walkthroughs
+
 ## Help us get better
 
 If you spot an out-of-date offer, a mistake, or a money tip you think we should look into, we'd love to hear from you. Get in touch on our [Contact](/contact/) page. Every message is read by a real person.

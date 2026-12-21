@@ -11,9 +11,11 @@ contact_email: hello@getsreview.com
 newsletter_action: ""
 
 social:
-  pinterest: ""
-  facebook: ""
-  instagram: ""
+  facebook: "https://www.facebook.com/GetsReview"
+  instagram: "https://www.instagram.com/getsreview24/"
+  pinterest: "https://www.pinterest.com/getsreview/"
+  tiktok: "https://www.tiktok.com/@getsreview"
+  youtube: "https://www.youtube.com/channel/UCCRHkXqK9thVWbz2xELgg4g"
   x: ""
 
 categories:

@@ -94,14 +94,28 @@ def newsletter_form(compact=False):
 </form>"""
 
 
-def social_links():
-    out = []
-    for k, label in [("pinterest", "Pinterest"), ("facebook", "Facebook"),
-                     ("instagram", "Instagram"), ("x", "X")]:
-        u = SITE.get("social", {}).get(k)
-        if u:
-            out.append(f'<a href="{esc(u)}" rel="noopener" target="_blank">{label}</a>')
-    return " · ".join(out)
+SOCIAL_ICONS = {
+    "facebook": '<path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v9h4v-9h3l.5-4h-3.5V9c0-.6.4-1 1-1z"/>',
+    "instagram": '<path d="M12 7.3A4.7 4.7 0 1 0 12 16.7 4.7 4.7 0 0 0 12 7.3zm0 7.7a3 3 0 1 1 0-6 3 3 0 0 1 0 6zm4.9-8.9a1.1 1.1 0 1 0 0 2.2 1.1 1.1 0 0 0 0-2.2zM12 2.5c-2.6 0-2.9 0-3.9.1-3.5.2-5.4 2-5.6 5.6-.1 1-.1 1.3-.1 3.8s0 2.9.1 3.9c.2 3.5 2 5.4 5.6 5.6 1 .1 1.3.1 3.9.1s2.9 0 3.9-.1c3.5-.2 5.4-2 5.6-5.6.1-1 .1-1.3.1-3.9s0-2.8-.1-3.8c-.2-3.5-2-5.4-5.6-5.6-1-.1-1.3-.1-3.9-.1zm0 1.7c2.5 0 2.8 0 3.8.1 2.6.1 3.8 1.3 3.9 3.9.1 1 .1 1.3.1 3.8s0 2.8-.1 3.8c-.1 2.6-1.3 3.8-3.9 3.9-1 .1-1.3.1-3.8.1s-2.8 0-3.8-.1c-2.6-.1-3.8-1.3-3.9-3.9-.1-1-.1-1.3-.1-3.8s0-2.8.1-3.8c.1-2.6 1.3-3.8 3.9-3.9 1-.1 1.3-.1 3.8-.1z"/>',
+    "pinterest": '<path d="M12 2a10 10 0 0 0-3.6 19.3c-.1-.8-.2-2 0-2.9l1.2-5s-.3-.6-.3-1.5c0-1.4.8-2.4 1.8-2.4.9 0 1.3.6 1.3 1.4 0 .9-.5 2.1-.8 3.3-.2 1 .5 1.8 1.5 1.8 1.8 0 3.1-1.9 3.1-4.6 0-2.4-1.7-4.1-4.2-4.1-2.9 0-4.5 2.1-4.5 4.4 0 .9.3 1.8.8 2.3.1.1.1.2.1.3l-.3 1.2c0 .2-.2.2-.4.1-1.3-.6-2.1-2.5-2.1-4 0-3.3 2.4-6.3 6.9-6.3 3.6 0 6.4 2.6 6.4 6 0 3.6-2.3 6.5-5.4 6.5-1.1 0-2.1-.6-2.4-1.2l-.7 2.5c-.2.9-.9 2.1-1.3 2.8A10 10 0 1 0 12 2z"/>',
+    "tiktok": '<path d="M16.6 2h-3.3v13.3a2.8 2.8 0 1 1-2.8-2.8c.3 0 .6 0 .8.1V9.2a6.1 6.1 0 1 0 5.3 6.1V8.6a7.7 7.7 0 0 0 4.4 1.4V6.7a4.4 4.4 0 0 1-4.4-4.4z"/>',
+    "youtube": '<path d="M23 7.2a3 3 0 0 0-2.1-2.1C19 4.6 12 4.6 12 4.6s-7 0-8.9.5A3 3 0 0 0 1 7.2 31 31 0 0 0 .5 12a31 31 0 0 0 .5 4.8 3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.8 31 31 0 0 0-.5-4.8zM9.8 15V9l5.8 3-5.8 3z"/>',
+    "x": '<path d="M17.8 2.5h3.3l-7.2 8.2 8.5 11.2h-6.6l-5.2-6.8-5.9 6.8H1.4l7.7-8.8L1 2.5h6.8l4.7 6.2 5.3-6.2zm-1.2 17.4h1.8L6.6 4.4H4.7l11.9 15.5z"/>',
+}
+SOCIAL_LABELS = [("facebook", "Facebook"), ("instagram", "Instagram"), ("pinterest", "Pinterest"),
+                 ("tiktok", "TikTok"), ("youtube", "YouTube"), ("x", "X")]
+
+
+def social_urls():
+    soc = SITE.get("social") or {}
+    return [(k, label, soc[k]) for k, label in SOCIAL_LABELS if soc.get(k)]
+
+
+def social_links(cls="social-icons"):
+    out = [f'<a href="{esc(u)}" rel="noopener me" target="_blank" aria-label="{label}" title="{label}">'
+           f'<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">{SOCIAL_ICONS[k]}</svg></a>'
+           for k, label, u in social_urls()]
+    return f'<div class="{cls}">{"".join(out)}</div>' if out else ""
 
 
 def layout(title, body, *, description=None, path="/", active="", og_type="website", extra_head="", image=None):
@@ -168,7 +182,7 @@ def layout(title, body, *, description=None, path="/", active="", og_type="websi
     <div>
       <a class="brand brand-footer" href="/">{LOGO}<span>Gets<b>Review</b></span></a>
       <p>{esc(SITE['tagline'])}</p>
-      {f'<p class="footer-social">{soc}</p>' if soc else ''}
+      {soc}
     </div>
     <div><h3>Topics</h3>{''.join(f'<a href="/{c["slug"]}/">{esc(c["name"])}</a>' for c in SITE['categories'])}</div>
     <div><h3>About</h3><a href="/about/">About us</a><a href="/how-we-review/">How we review</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a></div>
@@ -299,7 +313,9 @@ def jsonld_site():
     data = {"@context": "https://schema.org", "@type": "WebSite", "name": SITE["name"], "url": SITE["url"],
             "potentialAction": {"@type": "SearchAction", "target": SITE["url"] + "/search/?q={q}",
                                 "query-input": "required name=q"}}
-    return f'<script type="application/ld+json">{json.dumps(data)}</script>'
+    org = {"@context": "https://schema.org", "@type": "Organization", "name": SITE["name"], "url": SITE["url"],
+           "sameAs": [u for _, _, u in social_urls()]}
+    return f'<script type="application/ld+json">{json.dumps(org)}</script>\n' +  f'<script type="application/ld+json">{json.dumps(data)}</script>'
 
 
 def build_category(slug, c):
