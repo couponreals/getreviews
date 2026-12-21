@@ -1,10 +1,10 @@
-# GetReviews — getreviews.com
+# GetReviews — getsreview.com
 
 Website tĩnh về kiếm tiền, tiết kiệm và đồ miễn phí. Mỗi lần có thay đổi trên nhánh `main`, GitHub Actions tự build và đăng lên GitHub Pages.
 
 ## Thêm bài viết mới (làm ngay trên GitHub)
 1. Vào thư mục `content/posts/` → **Add file → Create new file**.
-2. Đặt tên file kiểu `ten-bai-viet.md`. Tên file sẽ thành đường dẫn: `getreviews.com/ten-bai-viet/`.
+2. Đặt tên file kiểu `ten-bai-viet.md`. Tên file sẽ thành đường dẫn: `getsreview.com/ten-bai-viet/`.
 3. Dán mẫu dưới đây rồi viết nội dung bằng Markdown:
 
 ```markdown

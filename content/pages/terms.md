@@ -1,11 +1,11 @@
 ---
 title: Terms of Use
-description: The rules for using getreviews.com.
+description: The rules for using getsreview.com.
 ---
 
 *Last updated: December 21, 2026*
 
-By using getreviews.com, you agree to these terms.
+By using getsreview.com, you agree to these terms.
 
 ## Information only
 Our content is for general information and education. It is not financial, legal or tax advice. Offers, prices and policies from third parties can change at any time, so please confirm details with the provider before acting.

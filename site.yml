@@ -1,10 +1,10 @@
 # Site settings for GetReviews — edit these, then rebuild (python build.py)
 name: GetReviews
-domain: getreviews.com
-url: https://getreviews.com
+domain: getsreview.com
+url: https://getsreview.com
 tagline: Honest money advice, tested before we recommend it.
 description: GetReviews reviews legit ways to earn extra money, save on everyday spending and find free stuff — with plain-English guides and no hype.
-contact_email: hello@getreviews.com
+contact_email: hello@getsreview.com
 
 # Newsletter: paste the form "action" URL from your email provider
 # (Mailchimp, ConvertKit, Buttondown...). Leave empty to show "coming soon".

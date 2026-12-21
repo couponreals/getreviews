@@ -5,7 +5,7 @@ description: Questions, corrections or tips — we read every message.
 
 We'd love to hear from you.
 
-- **Email:** [hello@getreviews.com](mailto:hello@getreviews.com)
+- **Email:** [hello@getsreview.com](mailto:hello@getsreview.com)
 
 ## Good reasons to write
 - You spotted an **outdated offer** or a mistake in an article.
