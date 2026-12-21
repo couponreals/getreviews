@@ -1,9 +1,9 @@
 ---
-title: About GetReviews
+title: About GetsReview
 description: Who we are, what we cover and why we started.
 ---
 
-GetReviews exists for one reason: **most money advice online is written to sell you something.** Search "make money from home" and you'll find pages full of hype, paid placements and offers that never pay out.
+GetsReview exists for one reason: **most money advice online is written to sell you something.** Search "make money from home" and you'll find pages full of hype, paid placements and offers that never pay out.
 
 We take the opposite approach. Before we recommend a way to earn, save or get something free, we ask one question: *would we tell a friend to do this?*
 

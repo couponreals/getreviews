@@ -1,11 +1,11 @@
 ---
 title: Privacy Policy
-description: What information GetReviews collects and how it is used.
+description: What information GetsReview collects and how it is used.
 ---
 
 *Last updated: December 21, 2026*
 
-This policy explains how GetReviews ("we", "us") handles information when you visit getsreview.com.
+This policy explains how GetsReview ("we", "us") handles information when you visit getsreview.com.
 
 ## Information we collect
 - **Information you give us**, such as your email address if you sign up for our newsletter or contact us.

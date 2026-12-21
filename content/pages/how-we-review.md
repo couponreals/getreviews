@@ -3,7 +3,7 @@ title: How We Review
 description: The checks every app, side hustle and money-saving offer goes through before we recommend it.
 ---
 
-Every recommendation on GetReviews goes through the same checks. Here's what we look at.
+Every recommendation on GetsReview goes through the same checks. Here's what we look at.
 
 ## 1. Is it legitimate?
 We look at who runs it, how long it has been around, and whether there's a real company with contact details and clear terms behind it. We search for complaints and scam reports.
@@ -24,4 +24,4 @@ Not everything suits everyone. We try to say who will get the most out of an opt
 Offers, rates and policies change. We revisit articles and show a "last updated" date. If you spot something out of date, please [tell us](/contact/).
 
 ## How we make money
-Some links on GetReviews are affiliate links, which means we may earn a commission if you sign up or buy. This never changes our ratings or what we say. See our full [advertiser disclosure](/disclosure/).
+Some links on GetsReview are affiliate links, which means we may earn a commission if you sign up or buy. This never changes our ratings or what we say. See our full [advertiser disclosure](/disclosure/).

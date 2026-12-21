@@ -14,7 +14,7 @@ Our content is for general information and education. It is not financial, legal
 We link to other websites and services we don't control. We aren't responsible for their content, products or practices.
 
 ## Our content
-Articles, graphics and design on this site belong to GetReviews. You're welcome to share links and short quotes with credit, but please don't republish full articles without permission.
+Articles, graphics and design on this site belong to GetsReview. You're welcome to share links and short quotes with credit, but please don't republish full articles without permission.
 
 ## No warranty
 We work hard to keep information accurate, but we can't guarantee it's complete or current. You use the site at your own risk.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Static site builder for GetReviews.
+"""Static site builder for GetsReview.
 
 Usage:  python build.py          -> writes the finished site into _site/
 Content:
@@ -134,7 +134,7 @@ def layout(title, body, *, description=None, path="/", active="", og_type="websi
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="/">{LOGO}<span>Get<b>Reviews</b></span></a>
+    <a class="brand" href="/">{LOGO}<span>Gets<b>Review</b></span></a>
     <nav class="main-nav" id="main-nav" aria-label="Main">{nav_links(active)}</nav>
     <div class="header-actions">
       <a class="icon-btn" href="/search/" aria-label="Search">{ICONS['search']}</a>
@@ -156,7 +156,7 @@ def layout(title, body, *, description=None, path="/", active="", og_type="websi
 <footer class="site-footer">
   <div class="wrap footer-grid">
     <div>
-      <a class="brand brand-footer" href="/">{LOGO}<span>Get<b>Reviews</b></span></a>
+      <a class="brand brand-footer" href="/">{LOGO}<span>Gets<b>Review</b></span></a>
       <p>{esc(SITE['tagline'])}</p>
       {f'<p class="footer-social">{soc}</p>' if soc else ''}
     </div>
@@ -165,7 +165,7 @@ def layout(title, body, *, description=None, path="/", active="", og_type="websi
     <div><h3>Policies</h3><a href="/disclosure/">Advertiser disclosure</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of use</a></div>
   </div>
   <div class="wrap footer-bottom">
-    <p>GetReviews may earn a commission when you sign up or buy through some links on this site. It never changes what we say about a product. Content is for general information, not financial advice.</p>
+    <p>GetsReview may earn a commission when you sign up or buy through some links on this site. It never changes what we say about a product. Content is for general information, not financial advice.</p>
     <p>© {YEAR} {esc(SITE['name'])}. All rights reserved.</p>
   </div>
 </footer>
@@ -243,7 +243,7 @@ def build_home():
 </section>
 
 <section class="wrap section">
-  <div class="section-head"><h2>The best of GetReviews</h2><p>Our most useful guides, sorted by what you're trying to do.</p></div>
+  <div class="section-head"><h2>The best of GetsReview</h2><p>Our most useful guides, sorted by what you're trying to do.</p></div>
   <div class="best-grid">{grid}</div>
 </section>
 
@@ -340,7 +340,7 @@ def build_post(p):
       <h1>{esc(p['title'])}</h1>
       <p class="lead">{esc(p['description'])}</p>
       <div class="post-meta">
-        <span>By the GetReviews team</span><span>{date_line}</span><span>{p['minutes']} min read</span>
+        <span>By the GetsReview team</span><span>{date_line}</span><span>{p['minutes']} min read</span>
         <button class="save-btn save-inline" type="button" aria-pressed="false"
           data-save='{esc(json.dumps({"slug": p["slug"], "title": p["title"], "cat": c["name"]}))}'>{ICONS['bookmark']}<span>Save</span></button>
       </div>
@@ -384,7 +384,7 @@ def build_search():
     body = f"""
 <section class="page-hero">
   <div class="wrap narrow">
-    <h1>Search GetReviews</h1>
+    <h1>Search GetsReview</h1>
     <form class="search-form" role="search" onsubmit="return false">
       <label class="sr-only" for="q">Search articles</label>
       <input id="q" type="search" placeholder="Try “surveys”, “groceries” or “free books”" autocomplete="off" autofocus>

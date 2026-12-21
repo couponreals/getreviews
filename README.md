@@ -1,4 +1,4 @@
-# GetReviews — getsreview.com
+# GetsReview — getsreview.com
 
 Website tĩnh về kiếm tiền, tiết kiệm và đồ miễn phí. Mỗi lần có thay đổi trên nhánh `main`, GitHub Actions tự build và đăng lên GitHub Pages.
 
