@@ -264,7 +264,7 @@ def build_home():
     for s, c in CATS.items():
         items = "".join(f'<li><a href="/{p["slug"]}/">{esc(p["title"])}</a></li>' for p in by_cat[s][:5])
         grid += f"""<div class="best-col cat-{s}">
-  <h3><span class="best-icon">{c['icon']}</span>{esc(c['name'])}</h3>
+  <h3>{esc(c['name'])}</h3>
   <ol>{items}</ol>
   <a class="more" href="/{s}/">Explore all {esc(c['name'].lower())} {ICONS['arrow']}</a>
 </div>"""
