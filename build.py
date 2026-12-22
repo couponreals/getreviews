@@ -4,6 +4,7 @@
 Usage:  python build.py          -> writes the finished site into _site/
 Content:
   content/posts/*.md   articles (front matter: title, description, category, date, icon, featured)
+  feeds/               product feeds for the Deals page (see deals.py)
   content/pages/*.md   fixed pages such as About or Privacy (front matter: title, description)
 """
 import hashlib
@@ -18,6 +19,8 @@ from pathlib import Path
 
 import markdown
 import yaml
+
+from deals import load_deals, money
 
 ROOT = Path(__file__).parent
 
@@ -68,6 +71,9 @@ for p in posts:
         raise SystemExit(f"Unknown category '{p.get('category')}' in post {p['slug']}")
 
 
+DEALS = load_deals(ROOT / "feeds", SITE.get("deals") or {})
+
+
 def fmt_date(d):
     return d.strftime("%b %-d, %Y")
 
@@ -86,6 +92,8 @@ ICONS = {
 
 def nav_links(active=""):
     items = [(f"/{c['slug']}/", c["name"], c["slug"]) for c in SITE["categories"]]
+    if DEALS:
+        items.append(("/deals/", "Deals", "deals"))
     items.append(("/about/", "About", "about"))
     return "".join(
         f'<a href="{u}"{" aria-current=page" if k == active else ""}>{esc(n)}</a>'
@@ -194,7 +202,7 @@ def layout(title, body, *, description=None, path="/", active="", og_type="websi
       <p>{esc(SITE['tagline'])}</p>
       {soc}
     </div>
-    <div><h3>Topics</h3>{''.join(f'<a href="/{c["slug"]}/">{esc(c["name"])}</a>' for c in SITE['categories'])}</div>
+    <div><h3>Topics</h3>{''.join(f'<a href="/{c["slug"]}/">{esc(c["name"])}</a>' for c in SITE['categories'])}{'<a href="/deals/">Deals</a>' if DEALS else ''}</div>
     <div><h3>About</h3><a href="/about/">About us</a><a href="/how-we-review/">How we review</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a></div>
     <div><h3>Policies</h3><a href="/disclosure/">Advertiser disclosure</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of use</a></div>
   </div>
@@ -414,6 +422,55 @@ def build_page(p):
           path=f"/{p['slug']}/", active=p["slug"]))
 
 
+def deal_card(d):
+    ends = f'<span class="deal-ends">Ends {fmt_date(d["ends"])}</span>' if d["ends"] else ""
+    return f"""<article class="deal" data-store="{esc(d['store'])}" data-off="{d['off']}" data-price="{d['price']:.2f}">
+  <a href="{esc(d['link'])}" rel="sponsored nofollow noopener" target="_blank">
+    <div class="deal-img"><img src="{esc(d['image'])}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="deal-off">{d['off']}% off</span></div>
+    <div class="deal-body">
+      <span class="eyebrow">{esc(d['store'])}</span>
+      <h2>{esc(d['name'])}</h2>
+      <p class="deal-price"><b>{money(d['price'], d['currency'])}</b> <s><span class="sr-only">Was </span>{money(d['old'], d['currency'])}</s></p>
+      {ends}
+      <span class="deal-go">See it at the store {ICONS['arrow']}</span>
+    </div>
+  </a>
+</article>"""
+
+
+def build_deals():
+    desc = "Products marked down by the stores we partner with, with the current price, the original price and the discount side by side."
+    if DEALS:
+        stores = "".join(f"<option>{esc(s)}</option>" for s in sorted({d["store"] for d in DEALS}, key=str.lower))
+        # Sorting by price only makes sense when every price is in the same currency.
+        by_price = "" if len({d["currency"] for d in DEALS}) > 1 else \
+            '<option value="low">Price: low to high</option><option value="high">Price: high to low</option>'
+        content = f"""<form class="deal-filters" onsubmit="return false">
+    <label>Find a product<input type="search" id="deal-q" placeholder="e.g. suitcase" autocomplete="off"></label>
+    <label>Store<select id="deal-store"><option value="">All stores</option>{stores}</select></label>
+    <label>Sort by<select id="deal-sort"><option value="off">Biggest discount</option>{by_price}</select></label>
+  </form>
+  <p class="deal-status" aria-live="polite">{len(DEALS)} deal{'s' if len(DEALS) != 1 else ''}</p>
+  <div class="deal-grid">{''.join(deal_card(d) for d in DEALS)}</div>
+  <p class="deal-more"><button type="button" class="btn btn-accent" hidden>Show more deals</button></p>"""
+    else:
+        content = '<p>There are no deals to show right now. In the meantime, our <a href="/save-money/">money-saving guides</a> are a good place to start.</p>'
+    body = f"""
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Deals</span></nav>
+    <h1>Deals</h1>
+    <p class="lead">{esc(desc)}</p>
+  </div>
+</section>
+<section class="wrap section deals">
+  <p class="disclosure-note">We may earn a commission if you buy through these links, at no cost to you (<a href="/disclosure/">how we make money</a>). Prices and discounts come from the stores and can change at any time, so check them before you pay. We haven't tested these products.</p>
+  {content}
+</section>"""
+    write("deals/index.html", layout("Deals", body, description=desc, path="/deals/", active="deals",
+          extra_head="" if DEALS else '<meta name="robots" content="noindex">'))
+
+
 def build_search():
     index = [{"slug": p["slug"], "title": p["title"], "description": p["description"],
               "cat": CATS[p["category"]]["name"], "icon": p.get("icon") or CATS[p["category"]]["icon"],
@@ -447,7 +504,7 @@ def build_404():
 
 def build_feeds():
     base = SITE["url"].rstrip("/")
-    urls = ["/"] + [f"/{s}/" for s in CATS] + [f"/{p['slug']}/" for p in pages] + [f"/{p['slug']}/" for p in posts]
+    urls = ["/"] + [f"/{s}/" for s in CATS] + (["/deals/"] if DEALS else []) + [f"/{p['slug']}/" for p in pages] + [f"/{p['slug']}/" for p in posts]
     sm = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
@@ -481,10 +538,11 @@ def main():
         build_post(p)
     for p in pages:
         build_page(p)
+    build_deals()
     build_search()
     build_404()
     build_feeds()
-    print(f"Built {len(posts)} articles, {len(pages)} pages -> {OUT}")
+    print(f"Built {len(posts)} articles, {len(pages)} pages, {len(DEALS)} deals -> {OUT}")
 
 
 if __name__ == "__main__":

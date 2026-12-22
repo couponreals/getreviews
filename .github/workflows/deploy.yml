@@ -3,6 +3,8 @@ name: Build and deploy site
 on:
   push:
     branches: [main]
+  schedule:
+    - cron: "23 10 * * *"   # daily, to refresh the prices on /deals/
   workflow_dispatch:
 
 permissions:
@@ -23,6 +25,14 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install -r requirements.txt
+      - uses: actions/cache@v4      # last good copy of the feeds, if Awin is down
+        with:
+          path: feeds/auto
+          key: feeds-${{ github.run_id }}
+          restore-keys: feeds-
+      - run: python tools/fetch_feeds.py
+        env:
+          AWIN_FEED_URLS: ${{ secrets.AWIN_FEED_URLS }}
       - run: python build.py
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -61,6 +61,32 @@
     });
   });
 
+  // Deals page
+  var grid = document.querySelector(".deal-grid");
+  if (grid) {
+    var PAGE = 24, shown = PAGE, cards = Array.prototype.slice.call(grid.children);
+    var dq = document.getElementById("deal-q"), ds = document.getElementById("deal-store"), dsort = document.getElementById("deal-sort");
+    var dstatus = document.querySelector(".deal-status"), more = document.querySelector(".deal-more button");
+    var num = function (c, k) { return parseFloat(c.getAttribute("data-" + k)); };
+    var draw = function () {
+      var terms = dq.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+      var hits = cards.filter(function (c) {
+        var text = c.querySelector("h2").textContent.toLowerCase() + " " + c.getAttribute("data-store").toLowerCase();
+        return (!ds.value || c.getAttribute("data-store") === ds.value) && terms.every(function (t) { return text.indexOf(t) >= 0; });
+      }).sort(function (a, b) {
+        if (dsort.value === "low") return num(a, "price") - num(b, "price");
+        if (dsort.value === "high") return num(b, "price") - num(a, "price");
+        return num(b, "off") - num(a, "off");
+      });
+      grid.replaceChildren.apply(grid, hits.slice(0, shown));
+      dstatus.textContent = hits.length ? hits.length + " deal" + (hits.length === 1 ? "" : "s") : "No deals match. Try another word or store.";
+      more.hidden = hits.length <= shown;
+    };
+    [dq, ds, dsort].forEach(function (el) { el.addEventListener("input", function () { shown = PAGE; draw(); }); });
+    more.addEventListener("click", function () { shown += PAGE; draw(); });
+    draw();
+  }
+
   // Search page
   var q = document.getElementById("q");
   if (q) {

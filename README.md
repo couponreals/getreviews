@@ -23,6 +23,14 @@ Nội dung bài... Dùng ## cho tiêu đề mục (sẽ tự tạo mục lục).
 
 4. Bấm **Commit changes**. Khoảng 1–2 phút sau bài sẽ lên trang.
 
+## Trang Deals (product feed của Awin)
+Trang `getsreview.com/deals/` tự lấy sản phẩm đang giảm giá từ product feed. Khi chưa có deal nào, trang không hiện trên menu. Có hai cách nạp feed:
+
+1. **Tải file lên:** trong Awin vào Toolbox → Create-a-Feed, tải file CSV (nén gzip), rồi tải file đó vào thư mục `feeds/` trên GitHub.
+2. **Tự động mỗi ngày:** sao chép link tải feed ở bước cuối của Create-a-Feed, rồi lưu vào Settings → Secrets and variables → Actions với tên `AWIN_FEED_URLS` (mỗi dòng một link). Link này chứa mã riêng, không đưa vào file trong repo vì repo công khai.
+
+Khi tạo feed nhớ chọn đủ các cột (Select All). Sản phẩm chỉ được hiện khi có giá gốc cao hơn giá bán. Mức giảm tối thiểu, loại tiền, cửa hàng loại trừ nằm ở mục `deals` trong `site.yml`.
+
 ## Cài đặt chung
 Sửa `site.yml`: tên site, email liên hệ, link mạng xã hội, link form newsletter (`newsletter_action`), tên và mô tả các chuyên mục.
 
@@ -37,6 +45,7 @@ python -m http.server -d _site 8000
 
 ## Cấu trúc
 - `build.py` — chương trình tạo website
+- `deals.py`, `tools/fetch_feeds.py` — đọc và tải product feed cho trang Deals · `feeds/` — nơi tải file feed lên
 - `static/` — CSS, JavaScript, favicon
 - `content/posts/` — bài viết · `content/pages/` — trang cố định
 - `.github/workflows/deploy.yml` — tự động build và đăng lên GitHub Pages
