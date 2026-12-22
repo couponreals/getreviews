@@ -8,13 +8,38 @@ A failed download keeps the previous copy; deals.py ignores copies over 3 days o
 import hashlib
 import os
 import random
+import re
 import shutil
 import time
 import urllib.request
+from urllib.parse import urlsplit
 from pathlib import Path
 
 DEST = Path(__file__).resolve().parent.parent / "feeds" / "auto"
 FRESH_HOURS = 6     # don't download again on every push
+
+
+def shape(url):
+    """The URL without its values, e.g. 'productdata.awin.com /datafeed/download/apikey/*/fid/*'."""
+    parts = urlsplit(url)
+    known = {"datafeed", "download", "list", "apikey", "language", "fid", "bid", "cid", "columns", "format",
+             "csv", "delimiter", "compression", "gzip", "zip", "adultcontent", "productdata-darwin-download",
+             "publisher", "feedList", "awin", "create-a-feed", "affiliate"}
+    path = "/".join(s if s in known or not s else "*" for s in parts.path.split("/"))
+    host = parts.hostname or ""
+    return f"{host if host.endswith('awin.com') else '(not an awin.com address)'} {path}{' ?*' if parts.query else ''}"
+
+
+def answer(error, url):
+    """First words of the server's reply, without anything that also appears in the URL."""
+    if not hasattr(error, "read"):
+        return ""
+    text = re.sub(r"<(script|style).*?</\1>|<[^>]+>", " ", error.read(4000).decode("utf-8", "replace"), flags=re.S)
+    for piece in re.split(r"[/?&=]", url):
+        if len(piece) > 5:
+            text = text.replace(piece, "*")
+    text = re.sub(r"\b(?=\w*\d)\w{12,}\b", "*", text)
+    return " ".join(text.split())[:200]
 
 
 def main():
@@ -33,7 +58,7 @@ def main():
             try:
                 if not url.startswith("https://"):
                     raise ValueError("not an https URL")
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                req = urllib.request.Request(url, headers={"User-Agent": "feed-fetcher/1.0"})
                 with urllib.request.urlopen(req, timeout=300) as r, open(tmp, "wb") as f:
                     shutil.copyfileobj(r, f)
                 if not tmp.stat().st_size:
@@ -43,8 +68,11 @@ def main():
                 break
             except Exception as e:
                 tmp.unlink(missing_ok=True)
-                # Only the kind of error: its message could contain the URL.
-                print(f"::warning::Feed {i}: attempt {attempt + 1} failed ({type(e).__name__} {getattr(e, 'code', '')})")
+                # Never print the URL or the raw error: the log is public and the URL holds a key.
+                print(f"::warning::Feed {i}: attempt {attempt + 1} failed ({type(e).__name__} {getattr(e, 'code', '')}) "
+                      f"for {shape(url)} | {answer(e, url)}")
+                if getattr(e, "code", None) in (400, 401, 403, 404):
+                    break       # trying again won't change the answer
                 if attempt < 2:
                     time.sleep(random.uniform(20, 40))
 
