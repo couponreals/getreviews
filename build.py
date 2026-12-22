@@ -250,7 +250,56 @@ def help_box():
 
 
 # ---------------------------------------------------------------- pages
+def home_faqs():
+    email = SITE["contact_email"]
+    faqs = [
+        ("What is GetsReview?",
+         "GetsReview is a free website with plain-English guides on earning extra money, saving on everyday spending "
+         "and finding legit free stuff. We check offers before we recommend them, so you can skip the hype and the scams."),
+        ("Is GetsReview free to use?",
+         "Yes. Every guide is free to read, with no account, no sign-up and no paywall."),
+        ("How does GetsReview make money?",
+         "Some links on the site are affiliate links, so we may earn a commission if you sign up or buy through them, "
+         "at no extra cost to you. We may also show clearly separated ads. Money never decides what we recommend. "
+         'Read our <a href="/disclosure/">Advertiser Disclosure</a> for the details.'),
+        ("How do you decide what to recommend?",
+         "Before we recommend anything, we check whether it is legitimate, what it really costs, how and when it pays, "
+         "the risks and who it actually suits. If something asks for money up front or promises easy riches, we say so. "
+         'See <a href="/how-we-review/">How We Review</a>.'),
+    ]
+    if DEALS:
+        faqs.append(("Where do the deals come from?",
+                     "The <a href=\"/deals/\">Deals</a> page lists products marked down by stores we partner with through the "
+                     "Awin affiliate network. Prices are refreshed every day, but stores can change them at any time, "
+                     "so always check the final price on the store's site before you buy."))
+    faqs += [
+        ("Is GetsReview financial advice?",
+         "No. Our guides are general information and a starting point. For big decisions such as debt, taxes or investing, "
+         "talk to a qualified professional."),
+        ("How up to date are your guides?",
+         "Offers and policies change, so every article shows the date it was published or last updated, "
+         "and we revisit guides regularly."),
+        ("Can I save a guide to read later?",
+         "Yes. Tap the bookmark button on any guide. Saved guides are kept in your browser on this device, "
+         "and you can open them from the bookmark icon at the top of every page."),
+        ("How can I contact GetsReview or suggest a topic?",
+         f'Email us at <a href="mailto:{esc(email)}">{esc(email)}</a> or use our <a href="/contact/">Contact</a> page. '
+         "We'd love to hear about out-of-date offers, mistakes or money tips you want us to look into."),
+    ]
+    items = "".join(f"<details class=\"faq-item\"{' open' if i == 0 else ''}><summary>{esc(q)}</summary><div><p>{a}</p></div></details>"
+                    for i, (q, a) in enumerate(faqs))
+    ld = {"@context": "https://schema.org", "@type": "FAQPage",
+          "mainEntity": [{"@type": "Question", "name": q,
+                          "acceptedAnswer": {"@type": "Answer", "text": re.sub(r"<[^>]+>", "", a)}} for q, a in faqs]}
+    html_ = f"""<section class="wrap section faq" id="faq">
+  <div class="section-head"><h2>Frequently asked questions</h2><p>Quick answers about GetsReview and how it works.</p></div>
+  <div class="faq-list">{items}</div>
+</section>"""
+    return html_, f'<script type="application/ld+json">{json.dumps(ld)}</script>'
+
+
 def build_home():
+    faq_html, faq_ld = home_faqs()
     by_cat = {s: [p for p in posts if p["category"] == s] for s in CATS}
     start_here = [
         ("I need money fast", "/earn-money/"),
@@ -311,6 +360,8 @@ def build_home():
   <div class="card-grid">{''.join(post_card(p) for p in rest)}</div>
 </section>
 
+{faq_html}
+
 <section class="newsletter" id="newsletter">
   <div class="wrap nl-inner">
     <div>
@@ -324,7 +375,7 @@ def build_home():
 
 <div class="wrap section">{help_box()}</div>
 """
-    write("index.html", layout(SITE["name"], body, path="/", extra_head=jsonld_site()))
+    write("index.html", layout(SITE["name"], body, path="/", extra_head=jsonld_site() + "\n" + faq_ld))
 
 
 def jsonld_site():

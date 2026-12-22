@@ -290,3 +290,15 @@ svg{width:1.25em;height:1.25em;flex:none}
   .deal-grid{grid-template-columns:1fr 1fr;gap:12px}
   .deal-body{padding:12px}.deal h3{font-size:.92rem}.deal-price b{font-size:1.1rem}
 }
+
+/* FAQ */
+.faq-list{display:grid;gap:12px}
+.faq-item{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);transition:box-shadow .15s}
+.faq-item[open]{box-shadow:var(--shadow)}
+.faq-item summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 22px;font-weight:600;font-size:1.05rem}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary::after{content:"+";flex:none;font-size:1.5rem;line-height:1;color:var(--brand);transition:transform .2s}
+.faq-item[open] summary::after{transform:rotate(45deg)}
+.faq-item div{padding:0 22px 18px;color:var(--ink-2)}
+.faq-item p{margin:0}
+.faq-item a{color:var(--brand)}
