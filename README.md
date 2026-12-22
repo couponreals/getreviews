@@ -39,6 +39,7 @@ Mỗi cửa hàng là một file trong `content/stores/`, ví dụ `yesstyle.md`
 - `verdict`: `good` (Good option), `care` (Buy with care) hoặc `skip` (Not recommended). Trang `skip` không có nút mua hàng và không hiện deal.
 - `deals_store`: tên cửa hàng đúng như trên trang Deals, để tự nối hai trang với nhau.
 - `awin_id`: mã advertiser trên Awin, dùng cho nút "Visit".
+- Khung "How we review" bên trái bài tự hiện. Các bước nằm ở `REVIEW_STEPS` trong `build.py`, chỉ ghi việc thật sự làm. Ngày lấy từ `updated` (hoặc `date`) và `trustpilot.checked`.
 - `facts`, `pros`, `cons`, `sources`, `trustpilot`: chỉ ghi thông tin có nguồn kiểm chứng được.
 - Ảnh: `python tools/fetch_photo.py content/stores/ten-cua-hang.md <mã ảnh Pexels>`
 

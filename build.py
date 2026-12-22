@@ -808,13 +808,42 @@ def build_store_index():
     <thead><tr><th scope="col">Store</th><th scope="col">Our view</th><th scope="col">Returns</th><th scope="col">Trustpilot score</th></tr></thead>
     <tbody>{rows}</tbody></table></div>
   <div class="store-method">
-    <h2>How we review stores</h2>
+    <h2 id="how-we-review-stores">How we review stores</h2>
     <p>We read each store's shipping, return and warranty terms, look up who runs it, and check independent customer reviews. We list our sources on every page. Unless a review says so, we haven't placed an order ourselves, and we don't give star ratings of our own.</p>
     <p>We may earn a commission from some of these stores. That doesn't change our view, and we don't put a shop button on stores we don't recommend. <a href="/disclosure/">How we make money</a>.</p>
   </div>
 </section>"""
     write("stores/index.html", layout("Store Reviews", body, description=lead, path="/stores/", active="stores",
           extra_head=breadcrumb_ld(("Store Reviews", "/stores/"))))
+
+
+# Shown beside every store review. Only list what is really done for all of them.
+REVIEW_STEPS = [
+    ("Look up the store", "We look for who runs the store, where it's based and where it ships from."),
+    ("Read the policies", "We start with the store's own shipping and return pages. Where we relied on another site, it's listed under Sources."),
+    ("Check buyer reviews", "We look at the store's Trustpilot score, how many reviews it rests on, and what buyers praise or complain about most."),
+    ("Give our view", "We weigh it all up as a good option, buy with care or not recommended. Stores we don't recommend get no shop button."),
+]
+
+
+def review_panel(s):
+    """Author, review steps and real dates, beside a store review."""
+    a = s["author"]
+    role = f"<span>{esc(a['role'])}</span>" if a.get("role") else ""
+    steps = "".join(f"""<li><details name="review-step"><summary>{esc(name)}</summary><p>{esc(text)}</p></details></li>"""
+                    for name, text in REVIEW_STEPS)
+    dates = [("Last updated" if s.get("updated") else "Published", fmt_date(s.get("updated") or s["date"]))]
+    if s.get("trustpilot"):
+        dates.append(("Trustpilot checked", s["trustpilot"]["checked"]))
+    rows = "".join(f"<div><dt>{k}</dt><dd>{esc(v)}</dd></div>" for k, v in dates)
+    return f"""<aside class="review-panel" aria-labelledby="review-h">
+      <h2 id="review-h">How we review</h2>
+      <a class="review-author" href="{author_path(a)}">{author_avatar(a)}<span><b>{esc(a['name'])}</b>{role}</span></a>
+      <h3>Our {len(REVIEW_STEPS)}-step process</h3>
+      <ol class="review-steps">{steps}</ol>
+      <dl class="review-dates">{rows}</dl>
+      <p>We haven't test-bought from this store. <a href="/stores/#how-we-review-stores">More on our store reviews</a></p>
+    </aside>"""
 
 
 def build_store_review(s):
@@ -845,13 +874,14 @@ def build_store_review(s):
     body = f"""
 <article class="post">
   <header class="post-head cat-store-guides">
-    <div class="wrap narrow">
+    <div class="wrap">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/stores/">Store Reviews</a></nav>
       <h1>{esc(s['title'])}</h1>
       <div class="post-meta">{byline(s["author"])}<span>{date_line}</span><span>{s['minutes']} min read</span></div>
     </div>
   </header>
-  <div class="wrap narrow post-body">
+  <div class="wrap post-body store-layout">
+    <div class="store-main">
     <div class="store-verdict">
       {verdict_tag(s)}
       <p>{esc(s['summary'])}</p>
@@ -866,6 +896,8 @@ def build_store_review(s):
       <p>Policies and scores change. Check the store's own pages before you order, and <a href="/contact/">tell us</a> if something here is out of date.</p>
     </div>
     {author_box(s['author'])}
+    </div>
+    {review_panel(s)}
   </div>
 </article>
 {deals}
