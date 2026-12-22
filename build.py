@@ -222,7 +222,7 @@ def post_card(p, size=""):
     c = CATS[p["category"]]
     return f"""<article class="card {size}" data-slug="{p['slug']}">
   <a class="card-link" href="/{p['slug']}/">
-    {f'<div class="card-art card-img cat-{c["slug"]}"><img src="{p["image"]}" alt="" loading="lazy" width="1200" height="630"></div>' if p.get("image") else f'<div class="card-art cat-{c["slug"]}"><span>{p.get("icon") or c["icon"]}</span></div>'}
+    {f'<div class="card-art card-img cat-{c["slug"]}"><img src="{p["image"]}" alt="" loading="lazy" width="1200" height="630"></div>' if p.get("image") else f'<div class="card-art cat-{c["slug"]}"></div>'}
     <div class="card-body">
       <span class="eyebrow">{esc(c['name'])}</span>
       <h3>{esc(p['title'])}</h3>
@@ -253,13 +253,13 @@ def help_box():
 def build_home():
     by_cat = {s: [p for p in posts if p["category"] == s] for s in CATS}
     start_here = [
-        ("💸", "I need money fast", "/earn-money/"),
-        ("🏠", "I want to earn from home", "/15-legit-ways-to-make-extra-money-from-home/"),
-        ("🧾", "My bills are too high", "/lower-your-monthly-bills-checklist/"),
-        ("🛒", "I want to spend less on groceries", "/cut-your-grocery-bill/"),
-        ("🎁", "Show me free stuff", "/free-stuff/"),
+        ("I need money fast", "/earn-money/"),
+        ("I want to earn from home", "/15-legit-ways-to-make-extra-money-from-home/"),
+        ("My bills are too high", "/lower-your-monthly-bills-checklist/"),
+        ("I want to spend less on groceries", "/cut-your-grocery-bill/"),
+        ("Show me free stuff", "/free-stuff/"),
     ]
-    ticker = "".join(f'<a href="/{p["slug"]}/">{p.get("icon") or CATS[p["category"]]["icon"]} {esc(p["title"])}</a>' for p in posts[:8])
+    ticker = "".join(f'<a href="/{p["slug"]}/">{esc(p["title"])}</a>' for p in posts[:8])
     grid = ""
     for s, c in CATS.items():
         items = "".join(f'<li><a href="/{p["slug"]}/">{esc(p["title"])}</a></li>' for p in by_cat[s][:5])
@@ -278,7 +278,7 @@ def build_home():
     <p class="lead">We dig into side hustles, savings tricks and freebies so you know what actually pays off — and what's a waste of your time.</p>
     <div class="start-here" aria-label="Start here">
       <span class="start-label">Start here:</span>
-      {''.join(f'<a class="chip" href="{u}"><span>{i}</span>{esc(t)}</a>' for i, t, u in start_here)}
+      {''.join(f'<a class="chip" href="{u}">{esc(t)}</a>' for t, u in start_here)}
     </div>
   </div>
   <div class="ticker" aria-label="Featured guides"><span class="ticker-tag">NEW</span><div class="ticker-track"><div class="ticker-move">{ticker}{ticker}</div></div></div>
@@ -297,10 +297,10 @@ def build_home():
       <a class="btn btn-ghost" href="/how-we-review/">Read our review process {ICONS['arrow']}</a>
     </div>
     <ul class="pillars">
-      <li><b>🔍 Checked first</b><span>We look at payout terms, fees, minimums and real user complaints before recommending anything.</span></li>
-      <li><b>🚩 Red flags called out</b><span>If something asks for money up front or promises easy riches, we say so plainly.</span></li>
-      <li><b>🔄 Kept current</b><span>Offers change. We revisit guides and show the last-updated date on every article.</span></li>
-      <li><b>🤝 Clear about money</b><span>Some links earn us a commission. That never decides what we recommend.</span></li>
+      <li><b>Checked first</b><span>We look at payout terms, fees, minimums and real user complaints before recommending anything.</span></li>
+      <li><b>Red flags called out</b><span>If something asks for money up front or promises easy riches, we say so plainly.</span></li>
+      <li><b>Kept current</b><span>Offers change. We revisit guides and show the last-updated date on every article.</span></li>
+      <li><b>Clear about money</b><span>Some links earn us a commission. That never decides what we recommend.</span></li>
     </ul>
   </div>
 </section>
@@ -338,13 +338,13 @@ def jsonld_site():
 
 def build_category(slug, c):
     items = [p for p in posts if p["category"] == slug]
-    others = "".join(f'<a class="chip" href="/{o["slug"]}/"><span>{o["icon"]}</span>{esc(o["name"])}</a>'
+    others = "".join(f'<a class="chip" href="/{o["slug"]}/">{esc(o["name"])}</a>'
                      for o in SITE["categories"] if o["slug"] != slug)
     body = f"""
 <section class="page-hero cat-{slug}">
   <div class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>{esc(c['name'])}</span></nav>
-    <h1><span class="hero-icon">{c['icon']}</span>{esc(c['name'])}</h1>
+    <h1>{esc(c['name'])}</h1>
     <p class="lead">{esc(c['blurb'])}</p>
     <p class="count">{len(items)} guide{'s' if len(items) != 1 else ''}</p>
   </div>
@@ -538,7 +538,7 @@ def build_deals():
 
 def build_search():
     index = [{"slug": p["slug"], "title": p["title"], "description": p["description"],
-              "cat": CATS[p["category"]]["name"], "icon": p.get("icon") or CATS[p["category"]]["icon"],
+              "cat": CATS[p["category"]]["name"],
               "minutes": p["minutes"],
               "text": re.sub(r"<[^>]+>", " ", p["html"])[:4000]} for p in posts]
     write("search-index.json", json.dumps(index, ensure_ascii=False))
@@ -561,7 +561,7 @@ def build_404():
 <section class="page-hero"><div class="wrap narrow">
   <h1>We couldn't find that page</h1>
   <p class="lead">It may have moved. Try a search, or start with one of our topics.</p>
-  <div class="start-here">{''.join(f'<a class="chip" href="/{c["slug"]}/"><span>{c["icon"]}</span>{esc(c["name"])}</a>' for c in SITE['categories'])}</div>
+  <div class="start-here">{''.join(f'<a class="chip" href="/{c["slug"]}/">{esc(c["name"])}</a>' for c in SITE['categories'])}</div>
   <p><a class="btn btn-accent" href="/search/">Search the site</a></p>
 </div></section>"""
     write("404.html", layout("Page not found", body, path="/404.html"))
