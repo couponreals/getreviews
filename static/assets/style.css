@@ -221,7 +221,7 @@ svg{width:1.25em;height:1.25em;flex:none}
   .promise-inner,.nl-inner,.help-box{grid-template-columns:1fr}
   .footer-grid{grid-template-columns:1fr 1fr}
 }
-@media (max-width:860px){
+@media (max-width:1000px){
   .menu-toggle{display:inline-grid}
   .main-nav{display:none;position:absolute;top:68px;left:0;right:0;flex-direction:column;background:var(--bg);border-bottom:1px solid var(--line);padding:10px 16px 16px;margin:0}
   .main-nav.open{display:flex}
@@ -302,3 +302,43 @@ svg{width:1.25em;height:1.25em;flex:none}
 .faq-item div{padding:0 22px 18px;color:var(--ink-2)}
 .faq-item p{margin:0}
 .faq-item a{color:var(--brand)}
+
+/* store reviews */
+.verdict{display:inline-block;align-self:flex-start;font-weight:700;font-size:.82rem;line-height:1.3;padding:5px 12px;border-radius:999px}
+.verdict-good{background:#d9efe2;color:#0a4336}
+.verdict-care{background:#fdeccb;color:#5f3c00}
+.verdict-skip{background:#fbdcd5;color:#7a2415}
+.card .verdict{margin-bottom:8px}
+.store-h{margin:56px 0 18px}
+.table-scroll{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--paper)}
+.store-table{width:100%;min-width:720px;border-collapse:collapse;font-size:.95rem}
+.store-table th,.store-table td{padding:14px 18px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.store-table thead th{font-size:.85rem;color:var(--ink-2)}
+.store-table tbody tr:last-child>*{border-bottom:0}
+.store-method{max-width:70ch;margin-top:56px}
+.store-verdict{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:20px}
+.store-verdict p{flex-basis:100%;margin:0;font-size:1.15rem;font-weight:600;line-height:1.45}
+.store-facts{margin:28px 0;background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:6px 22px}
+.store-facts div{display:grid;grid-template-columns:150px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid var(--line)}
+.store-facts div:last-child{border-bottom:0}
+.store-facts dt{font-weight:600}
+.store-facts dd{margin:0;color:var(--ink-2)}
+.pros-cons{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin:32px 0}
+.pc h2{font-size:1.2rem;margin-bottom:.6em}
+.pc ul{margin:0;padding-left:1.15em}
+.pc li{margin-bottom:.55em}
+.pc-pros li::marker{color:#3a9d6b}
+.pc-cons li::marker{color:#c4503a}
+.deal-review{margin:0 0 22px}
+@media (max-width:640px){
+  .pros-cons{grid-template-columns:1fr;gap:20px}
+  .store-facts div{grid-template-columns:1fr;gap:2px}
+}
+/* seven menu items need a little more room */
+.main-nav a{white-space:nowrap}
+@media (min-width:1001px) and (max-width:1300px){
+  .header-inner{gap:14px}
+  .main-nav{margin-left:0;gap:0}
+  .main-nav a{padding:8px 9px;font-size:.9rem}
+  .header-actions .hide-sm{display:none}
+}

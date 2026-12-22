@@ -4,6 +4,7 @@
 Usage:  python build.py          -> writes the finished site into _site/
 Content:
   content/posts/*.md   articles (front matter: title, description, category, date, icon, featured)
+  content/stores/*.md  store reviews (see "Store reviews" in README.md)
   feeds/               product feeds for the Deals page (see deals.py)
   content/pages/*.md   fixed pages such as About or Privacy (front matter: title, description)
 """
@@ -66,6 +67,11 @@ def read_md(path):
 posts = sorted((read_md(p) for p in (ROOT / "content/posts").glob("*.md")),
                key=lambda p: (p["date"], p["title"]), reverse=True)
 pages = [read_md(p) for p in (ROOT / "content/pages").glob("*.md")]
+VERDICTS = {"good": "Good option", "care": "Buy with care", "skip": "Not recommended"}
+store_reviews = sorted((read_md(p) for p in (ROOT / "content/stores").glob("*.md")), key=lambda s: s["name"].lower())
+for s in store_reviews:
+    if s.get("verdict") not in VERDICTS:
+        raise SystemExit(f"Store {s['slug']}: verdict must be one of {', '.join(VERDICTS)}")
 for p in posts:
     if p.get("category") not in CATS:
         raise SystemExit(f"Unknown category '{p.get('category')}' in post {p['slug']}")
@@ -94,6 +100,8 @@ def nav_links(active=""):
     items = [(f"/{c['slug']}/", c["name"], c["slug"]) for c in SITE["categories"]]
     if DEALS:
         items.append(("/deals/", "Deals", "deals"))
+    if store_reviews:
+        items.append(("/stores/", "Store Reviews", "stores"))
     items.append(("/about/", "About", "about"))
     return "".join(
         f'<a href="{u}"{" aria-current=page" if k == active else ""}>{esc(n)}</a>'
@@ -202,7 +210,7 @@ def layout(title, body, *, description=None, path="/", active="", og_type="websi
       <p>{esc(SITE['tagline'])}</p>
       {soc}
     </div>
-    <div><h3>Topics</h3>{''.join(f'<a href="/{c["slug"]}/">{esc(c["name"])}</a>' for c in SITE['categories'])}{'<a href="/deals/">Deals</a>' if DEALS else ''}</div>
+    <div><h3>Topics</h3>{''.join(f'<a href="/{c["slug"]}/">{esc(c["name"])}</a>' for c in SITE['categories'])}{'<a href="/deals/">Deals</a>' if DEALS else ''}{'<a href="/stores/">Store reviews</a>' if store_reviews else ''}</div>
     <div><h3>About</h3><a href="/about/">About us</a><a href="/how-we-review/">How we review</a><a href="/contact/">Contact</a><a href="/feed.xml">RSS feed</a></div>
     <div><h3>Policies</h3><a href="/disclosure/">Advertiser disclosure</a><a href="/privacy/">Privacy policy</a><a href="/terms/">Terms of use</a></div>
   </div>
@@ -573,7 +581,9 @@ def build_deals():
     first = f"""<h2>Shop by store</h2><div class="store-grid">{cards}</div>
     <h2>Biggest discounts</h2><div class="deal-grid">{''.join(deal_card(d) for d in mix(DEALS, 24))}</div>"""
     deal_page("/deals/", "Deals", lead, deal_browser("/deals/all.json", first, len(DEALS)))
+    reviews = {s.get("deals_store"): s for s in store_reviews}
     for slug, name, items in stores:
+        review = f'<p class="deal-review"><a href="/stores/{reviews[name]["slug"]}/">Read our {esc(reviews[name]["name"])} review</a> before you buy: shipping, returns and customer feedback.</p>' if name in reviews else ""
         base, last = f"/deals/{slug}/", math.ceil(len(items) / size)
         write(f"deals/{slug}/all.json", deal_json(items))
         one_currency = len({d["currency"] for d in items}) == 1
@@ -582,9 +592,128 @@ def build_deals():
             deal_page(base if n == 1 else f"{base}{n}/",
                       f"{name} Deals" + (f", Page {n}" if n > 1 else ""),
                       f"{len(items):,} {name} product{'s' if len(items) != 1 else ''} on sale, up to {items[0]['off']}% off the original price.",
-                      deal_browser(f"{base}all.json", grid, len(items), sort=one_currency),
+                      review + deal_browser(f"{base}all.json", grid, len(items), sort=one_currency),
                       heading=f"{name} deals", index=n == 1,
                       crumbs=f'<a href="/deals/">Deals</a> / <span>{esc(name)}</span>')
+
+
+# ---------------------------------------------------------------- store reviews
+def verdict_tag(s):
+    return f'<span class="verdict verdict-{s["verdict"]}">{esc(s.get("verdict_label") or VERDICTS[s["verdict"]])}</span>'
+
+
+def trust_text(s):
+    t = s.get("trustpilot")
+    return f'{t["score"]} out of 5 from {t["reviews"]:,} reviews' if t else "Not enough reviews"
+
+
+def store_review_card(s):
+    return f"""<article class="card">
+  <a class="card-link" href="/stores/{s['slug']}/">
+    {f'<div class="card-art card-img"><img src="{s["image"]}" alt="" loading="lazy" width="1200" height="630"></div>' if s.get("image") else ''}
+    <div class="card-body">
+      {verdict_tag(s)}
+      <h3>{esc(s['name'])}</h3>
+      <p>{esc(s['summary'])}</p>
+      <span class="meta">{esc(s['sells'])}</span>
+    </div>
+  </a>
+</article>"""
+
+
+def build_store_index():
+    lead = "What to know before you order: who runs the store, what shipping and returns really cost, and what customers say."
+    ranked = sorted(store_reviews, key=lambda s: list(VERDICTS).index(s["verdict"]))
+    rows = "".join(f"""<tr><th scope="row"><a href="/stores/{s['slug']}/">{esc(s['name'])}</a></th><td>{verdict_tag(s)}</td>
+      <td>{esc(s['facts'].get('Returns', ''))}</td><td>{trust_text(s)}</td></tr>""" for s in ranked)
+    body = f"""
+<section class="page-hero cat-store-guides">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Store Reviews</span></nav>
+    <h1>Store Reviews</h1>
+    <p class="lead">{esc(lead)}</p>
+    <p class="count">{len(store_reviews)} store{'s' if len(store_reviews) != 1 else ''}</p>
+  </div>
+</section>
+<section class="wrap section">
+  <div class="card-grid">{''.join(store_review_card(s) for s in ranked)}</div>
+  <h2 class="store-h">Compare the stores</h2>
+  <div class="table-scroll" tabindex="0" role="region" aria-label="Store comparison"><table class="store-table">
+    <thead><tr><th scope="col">Store</th><th scope="col">Our view</th><th scope="col">Returns</th><th scope="col">Trustpilot score</th></tr></thead>
+    <tbody>{rows}</tbody></table></div>
+  <div class="store-method">
+    <h2>How we review stores</h2>
+    <p>We read each store's shipping, return and warranty terms, look up who runs it, and check independent customer reviews. We list our sources on every page. Unless a review says so, we haven't placed an order ourselves, and we don't give star ratings of our own.</p>
+    <p>We may earn a commission from some of these stores. That doesn't change our view, and we don't put a shop button on stores we don't recommend. <a href="/disclosure/">How we make money</a>.</p>
+  </div>
+</section>"""
+    write("stores/index.html", layout("Store Reviews", body, description=lead, path="/stores/", active="stores"))
+
+
+def build_store_review(s):
+    path = f"/stores/{s['slug']}/"
+    changed = s.get("updated") or s["date"]
+    date_line = f"{'Updated' if s.get('updated') else 'Published'} {fmt_date(changed)}"
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": s["title"], "description": s["description"],
+          "datePublished": s["date"].isoformat(), "dateModified": changed.isoformat(),
+          "author": {"@type": "Organization", "name": SITE["name"]},
+          "publisher": {"@type": "Organization", "name": SITE["name"]}, "mainEntityOfPage": SITE["url"].rstrip("/") + path}
+    if s.get("image"):
+        ld["image"] = SITE["url"].rstrip("/") + s["image"]
+    facts = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(str(v))}</dd></div>" for k, v in s["facts"].items())
+    t = s.get("trustpilot")
+    if t:
+        facts += f'<div><dt>Trustpilot</dt><dd><a href="{esc(t["url"])}" rel="nofollow noopener" target="_blank">{trust_text(s)}</a> ({esc(t["checked"])})</dd></div>'
+    lists = "".join(f'<div class="pc pc-{k}"><h2>{h}</h2><ul>{"".join(f"<li>{esc(x)}</li>" for x in s[k])}</ul></div>'
+                    for k, h in (("pros", "What we like"), ("cons", "What to watch")))
+    sources = "".join(f'<li><a href="{esc(u)}" rel="nofollow noopener" target="_blank">{esc(n)}</a></li>' for n, u in s["sources"])
+    shop = ""
+    if s["verdict"] != "skip" and s.get("awin_id"):
+        link = f"https://www.awin1.com/awclick.php?mid={s['awin_id']}&id={SITE['deals']['awin_publisher_id']}"
+        shop = f'<a class="btn btn-accent" href="{esc(link)}" rel="sponsored nofollow noopener" target="_blank">Visit {esc(s["name"])}</a>'
+    deals = ""
+    match = next((x for x in deal_stores() if x[1] == s.get("deals_store")), None)
+    if match and s["verdict"] != "skip":
+        slug, _, items = match
+        deals = f"""<section class="wrap section store-deals">
+  <div class="section-head"><h2>{esc(s['name'])} deals today</h2><a class="more" href="/deals/{slug}/">See all {len(items):,} deals {ICONS['arrow']}</a></div>
+  <div class="deal-grid">{''.join(deal_card(d) for d in items[:4])}</div>
+</section>"""
+    others = [o for o in store_reviews if o is not s]
+    others.sort(key=lambda o: (o["sells"] != s["sells"], list(VERDICTS).index(o["verdict"])))
+    body = f"""
+<article class="post">
+  <header class="post-head cat-store-guides">
+    <div class="wrap narrow">
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/stores/">Store Reviews</a></nav>
+      <h1>{esc(s['title'])}</h1>
+      <div class="post-meta"><span>By the GetsReview team</span><span>{date_line}</span><span>{s['minutes']} min read</span></div>
+    </div>
+  </header>
+  <div class="wrap narrow post-body">
+    <div class="store-verdict">
+      {verdict_tag(s)}
+      <p>{esc(s['summary'])}</p>
+      {shop}
+    </div>
+    <p class="disclosure-note">We haven't ordered from this store. This review is based on its published policies and on customer reviews. Some links may earn us a commission at no cost to you. <a href="/disclosure/">How we make money</a>.</p>
+    {f'<figure class="post-cover"><img src="{s["image"]}" alt="{esc(s.get("image_alt") or "")}" width="1200" height="630"><figcaption>Stock photo via <a href="{esc(s["image_source"])}" rel="noopener" target="_blank">{esc(s.get("image_credit") or "Pexels")}</a>, not the store itself</figcaption></figure>' if s.get("image") and s.get("image_source") else ''}
+    <dl class="store-facts">{facts}</dl>
+    <div class="pros-cons">{lists}</div>
+    <div class="prose">{s['html']}
+      <h2>Sources</h2><ul>{sources}</ul>
+      <p>Policies and scores change. Check the store's own pages before you order, and <a href="/contact/">tell us</a> if something here is out of date.</p>
+    </div>
+  </div>
+</article>
+{deals}
+<section class="wrap section">
+  <div class="section-head"><h2>More store reviews</h2><a class="more" href="/stores/">See all {ICONS['arrow']}</a></div>
+  <div class="card-grid">{''.join(store_review_card(o) for o in others[:3])}</div>
+</section>"""
+    write(path.strip("/") + "/index.html", layout(s["title"], body, description=s["description"], path=path, active="stores",
+          og_type="article", image=s.get("image"),
+          extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>'))
 
 
 def build_search():
@@ -592,6 +721,9 @@ def build_search():
               "cat": CATS[p["category"]]["name"],
               "minutes": p["minutes"],
               "text": re.sub(r"<[^>]+>", " ", p["html"])[:4000]} for p in posts]
+    index += [{"slug": s["slug"], "url": f"/stores/{s['slug']}/", "title": s["title"], "description": s["description"],
+               "cat": "Store Reviews", "minutes": s["minutes"],
+               "text": re.sub(r"<[^>]+>", " ", s["html"])[:4000]} for s in store_reviews]
     write("search-index.json", json.dumps(index, ensure_ascii=False))
     body = f"""
 <section class="page-hero">
@@ -620,7 +752,7 @@ def build_404():
 
 def build_feeds():
     base = SITE["url"].rstrip("/")
-    urls = ["/"] + [f"/{s}/" for s in CATS] + (["/deals/"] + [f"/deals/{x[0]}/" for x in deal_stores()] if DEALS else []) + [f"/{p['slug']}/" for p in pages] + [f"/{p['slug']}/" for p in posts]
+    urls = ["/"] + [f"/{s}/" for s in CATS] + (["/deals/"] + [f"/deals/{x[0]}/" for x in deal_stores()] if DEALS else []) + (["/stores/"] + [f"/stores/{s['slug']}/" for s in store_reviews] if store_reviews else []) + [f"/{p['slug']}/" for p in pages] + [f"/{p['slug']}/" for p in posts]
     sm = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
@@ -655,10 +787,14 @@ def main():
     for p in pages:
         build_page(p)
     build_deals()
+    if store_reviews:
+        build_store_index()
+    for s in store_reviews:
+        build_store_review(s)
     build_search()
     build_404()
     build_feeds()
-    print(f"Built {len(posts)} articles, {len(pages)} pages, {len(DEALS)} deals -> {OUT}")
+    print(f"Built {len(posts)} articles, {len(store_reviews)} store reviews, {len(pages)} pages, {len(DEALS)} deals -> {OUT}")
 
 
 if __name__ == "__main__":

@@ -31,6 +31,15 @@ Trang `getsreview.com/deals/` tự lấy sản phẩm đang giảm giá từ pro
 
 Khi tạo feed nhớ chọn đủ các cột (Select All). Sản phẩm chỉ được hiện khi có giá gốc cao hơn giá bán. Mức giảm tối thiểu, loại tiền, cửa hàng loại trừ nằm ở mục `deals` trong `site.yml`.
 
+## Thêm trang đánh giá cửa hàng (Store Reviews)
+Mỗi cửa hàng là một file trong `content/stores/`, ví dụ `yesstyle.md` sẽ thành `getsreview.com/stores/yesstyle/`. Cách nhanh nhất là chép một file có sẵn rồi sửa.
+
+- `verdict`: `good` (Good option), `care` (Buy with care) hoặc `skip` (Not recommended). Trang `skip` không có nút mua hàng và không hiện deal.
+- `deals_store`: tên cửa hàng đúng như trên trang Deals, để tự nối hai trang với nhau.
+- `awin_id`: mã advertiser trên Awin, dùng cho nút "Visit".
+- `facts`, `pros`, `cons`, `sources`, `trustpilot`: chỉ ghi thông tin có nguồn kiểm chứng được.
+- Ảnh: `python tools/fetch_photo.py content/stores/ten-cua-hang.md <mã ảnh Pexels>`
+
 ## Cài đặt chung
 Sửa `site.yml`: tên site, email liên hệ, link mạng xã hội, link form newsletter (`newsletter_action`), tên và mô tả các chuyên mục.
 

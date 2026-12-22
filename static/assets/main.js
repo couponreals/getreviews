@@ -120,7 +120,7 @@
       status.textContent = terms.length ? hits.length + " result" + (hits.length === 1 ? "" : "s") + " for “" + q.value.trim() + "”" : "All " + data.length + " guides";
       results.innerHTML = hits.map(function (h) {
         var d = h.d;
-        return '<a class="result" href="/' + encodeURIComponent(d.slug) + '/"><div><span class="eyebrow">' +
+        return '<a class="result" href="' + escapeHtml(d.url || "/" + encodeURIComponent(d.slug) + "/") + '"><div><span class="eyebrow">' +
           escapeHtml(d.cat) + "</span><h3>" + escapeHtml(d.title) + "</h3><p>" + escapeHtml(d.description) + "</p></div></a>";
       }).join("");
       var url = new URL(location.href);
