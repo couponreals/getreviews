@@ -192,11 +192,20 @@ def load_deals(folder, cfg, today=None):
             print(f"::warning::{path.name}: could not read the whole feed ({e})")
         detail = ", ".join(f"{n} {why}" for why, n in skipped.most_common())
         print(f"Feed {path.name}: {kept} deals" + (f"; left out: {detail}" if detail else ""))
-    out, count, images = [], Counter(), set()
+    ranked, count, images = [], Counter(), set()
     for d in sorted(best.values(), key=lambda d: (-d["off"], d["name"])):
         if count[d["store"]] >= per_store or d["image"] in images:
             continue
         count[d["store"]] += 1
         images.add(d["image"])
-        out.append(d)
-    return out[:cfg.get("max_total", 240)]
+        ranked.append((count[d["store"]], d))
+    # Every store's best deal first, then every store's second best, and so on,
+    # so that one store with huge discounts doesn't fill the page.
+    ranked.sort(key=lambda x: (x[0], -x[1]["off"]))
+    out = sorted((d for _, d in ranked[:cfg.get("max_total", 240)]), key=lambda d: -d["off"])
+    if out:
+        print("On the page, by store:", ", ".join(f"{s} {n}" for s, n in Counter(d["store"] for d in out).most_common()))
+        print("By currency:", dict(Counter(d["currency"] or "unknown" for d in out)))
+        for d in out[::max(1, len(out) // 20)]:
+            print(f"  e.g. {d['off']}% {d['store']} | {d['name'][:80]} | {money(d['price'], d['currency'])} was {money(d['old'], d['currency'])} | {urlsplit(d['image']).hostname}")
+    return out
