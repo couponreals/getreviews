@@ -19,6 +19,21 @@ DEST = Path(__file__).resolve().parent.parent / "feeds" / "auto"
 FRESH_HOURS = 6     # don't download again on every push
 
 
+# The columns deals.py reads. Awin refuses links over about 8,000 characters, which
+# "Select All" columns plus a few hundred stores easily exceeds.
+COLUMNS = """aw_deep_link product_name merchant_name merchant_id brand_name merchant_image_url large_image
+aw_image_url search_price store_price product_price_old rrp_price currency in_stock is_for_sale stock_status
+valid_from valid_to category_name merchant_category""".split()
+
+
+def slim(url):
+    """The same link, asking only for the columns we use."""
+    def keep(m):
+        cols = [c for c in re.split(r",|%2C", m.group(2), flags=re.I) if c in COLUMNS]
+        return m.group(1) + (",".join(cols) or m.group(2))
+    return re.sub(r"(/columns/)([^/]+)", keep, url)
+
+
 def shape(url):
     """The URL without its values, e.g. 'productdata.awin.com /datafeed/download/apikey/*/fid/*'."""
     parts = urlsplit(url)
@@ -65,7 +80,7 @@ def main():
                 if not url.startswith("https://"):
                     raise ValueError("not an https URL")
                 # Awin's links can hold characters such as | that browsers encode but urllib doesn't.
-                req = urllib.request.Request(quote(url, safe="/:?&=%,+;~"), headers={"User-Agent": "feed-fetcher/1.0"})
+                req = urllib.request.Request(quote(slim(url), safe="/:?&=%,+;~"), headers={"User-Agent": "feed-fetcher/1.0"})
                 with urllib.request.urlopen(req, timeout=300) as r, open(tmp, "wb") as f:
                     shutil.copyfileobj(r, f)
                 if not tmp.stat().st_size:
@@ -77,7 +92,7 @@ def main():
                 tmp.unlink(missing_ok=True)
                 # Never print the URL or the raw error: the log is public and the URL holds a key.
                 print(f"::warning::Feed {i}: attempt {attempt + 1} failed ({type(e).__name__} {getattr(e, 'code', '')}) "
-                      f"for {shape(url)} | {answer(e, url)}")
+                      f"for {shape(slim(url))} | {answer(e, url)}")
                 if getattr(e, "code", None) in (400, 401, 403, 404):
                     break       # trying again won't change the answer
                 if attempt < 2:
