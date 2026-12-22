@@ -42,6 +42,13 @@ Mỗi cửa hàng là một file trong `content/stores/`, ví dụ `yesstyle.md`
 - `facts`, `pros`, `cons`, `sources`, `trustpilot`: chỉ ghi thông tin có nguồn kiểm chứng được.
 - Ảnh: `python tools/fetch_photo.py content/stores/ten-cua-hang.md <mã ảnh Pexels>`
 
+## Hồ sơ tác giả
+Tác giả khai báo ở mục `authors` trong `site.yml` (tên, vai trò, ảnh, giới thiệu, link). Mỗi tác giả có trang riêng, ví dụ `getsreview.com/authors/team/`, và khung giới thiệu ở cuối mỗi bài viết và bài đánh giá cửa hàng.
+
+- Bài không ghi tác giả sẽ dùng `default_author`. Muốn chọn người khác, thêm `author: <slug>` vào phần đầu bài.
+- Ảnh vuông, lưu tại `static/images/authors/<slug>.jpg`. Không có ảnh thì hiện chữ cái đầu của tên.
+- Chỉ ghi tên, ảnh và kinh nghiệm có thật.
+
 ## Cài đặt chung
 Sửa `site.yml`: tên site, email liên hệ, link mạng xã hội, link form newsletter (`newsletter_action`), tên và mô tả các chuyên mục.
 

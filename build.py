@@ -91,6 +91,20 @@ for p in posts + store_reviews:
         raise SystemExit(f"{p['slug']}: updated is earlier than date")
 
 
+# Profiles come from `authors` in site.yml; an article without `author` belongs to `default_author`.
+AUTHORS = {a["slug"]: a for a in SITE["authors"]}
+if SITE["default_author"] not in AUTHORS:
+    raise SystemExit(f"site.yml: default_author '{SITE['default_author']}' is not in authors")
+for a in AUTHORS.values():
+    if a.get("photo") and not (ROOT / "static" / a["photo"].lstrip("/")).exists():
+        raise SystemExit(f"Author {a['slug']}: photo static{a['photo']} does not exist")
+for p in posts + store_reviews:
+    key = p.get("author") or SITE["default_author"]
+    if key not in AUTHORS:
+        raise SystemExit(f"{p['slug']}: unknown author '{key}', add it to authors in site.yml")
+    p["author"] = AUTHORS[key]
+
+
 DEALS = load_deals(ROOT / "feeds", SITE.get("deals") or {})
 
 
@@ -260,17 +274,99 @@ def breadcrumb_ld(*trail):
         for i, (name, path) in enumerate((("Home", "/"),) + trail, 1)]})
 
 
+def author_ld(a):
+    data = {"@type": "Organization" if a.get("team") else "Person", "name": a["name"],
+            "url": SITE["url"].rstrip("/") + author_path(a)}
+    if a.get("photo"):
+        data["image"] = SITE["url"].rstrip("/") + a["photo"]
+    if a.get("role") and not a.get("team"):
+        data["jobTitle"] = a["role"]
+    if a.get("links"):
+        data["sameAs"] = list(a["links"].values())
+    return data
+
+
 def article_ld(p, path):
     """Article data for a post or store review. dateModified only moves when front matter has `updated`."""
     base = SITE["url"].rstrip("/")
     data = {"@type": "Article", "headline": p["title"], "description": p["description"],
             "datePublished": p["date"].isoformat(), "dateModified": (p.get("updated") or p["date"]).isoformat(),
-            "author": {"@type": "Organization", "name": SITE["name"], "url": base + "/about/"},
+            "author": author_ld(p["author"]),
             "publisher": {"@type": "Organization", "name": SITE["name"], "url": base + "/"},
             "mainEntityOfPage": base + path}
     if p.get("image"):
         data["image"] = [base + p["image"]]
     return jsonld(data)
+
+
+# ---------------------------------------------------------------- authors
+def author_path(a):
+    return f"/authors/{a['slug']}/"
+
+
+def byline(a):
+    return f'<span>By <a href="{author_path(a)}" rel="author">{esc(a["name"])}</a></span>'
+
+
+def author_avatar(a):
+    """The photo if there is one, otherwise the site logo for a team and initials for a person."""
+    if a.get("photo"):
+        return f'<img class="avatar" src="{esc(a["photo"])}" alt="{esc(a["name"])}" width="160" height="160" loading="lazy">'
+    inner = LOGO if a.get("team") else esc("".join(w[0] for w in a["name"].split())[:2].upper())
+    return f'<span class="avatar" aria-hidden="true">{inner}</span>'
+
+
+def author_box(a):
+    role = f'<p class="author-role">{esc(a["role"])}</p>' if a.get("role") else ""
+    return f"""<aside class="author-box" aria-labelledby="author-h">
+      {author_avatar(a)}
+      <div>
+        <h2 id="author-h">About {esc(a['name'])}</h2>
+        {role}
+        <p>{esc(a['bio'])}</p>
+        <a class="more" href="{author_path(a)}">See all articles {ICONS['arrow']}</a>
+      </div>
+    </aside>"""
+
+
+def author_works(a):
+    return [p for p in posts if p["author"] is a], [s for s in store_reviews if s["author"] is a]
+
+
+def active_authors():
+    return [a for a in AUTHORS.values() if any(author_works(a))]
+
+
+def build_author(a):
+    guides, reviews = author_works(a)
+    path = author_path(a)
+    links = "".join(f'<a class="chip" href="{esc(u)}" rel="noopener me" target="_blank">{esc(n)}</a>'
+                    for n, u in (a.get("links") or {}).items())
+    sections = "".join(f"""<section class="wrap section author-works">
+  <div class="section-head"><h2>{heading}</h2></div>
+  <div class="card-grid">{''.join(card(x) for x in items)}</div>
+</section>""" for heading, items, card in (("Guides", guides, post_card), ("Store reviews", reviews, store_review_card)) if items)
+    body = f"""
+<section class="page-hero">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>{esc(a['name'])}</span></nav>
+    <div class="author-head">
+      {author_avatar(a)}
+      <div>
+        <h1>{esc(a['name'])}</h1>
+        {f'<p class="author-role">{esc(a["role"])}</p>' if a.get("role") else ''}
+        <p class="lead">{esc(a.get('long_bio') or a['bio'])}</p>
+        {f'<div class="author-links">{links}</div>' if links else ''}
+        <p><a href="/how-we-review/">How we review</a> · <a href="/contact/">Report a mistake</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+{sections}"""
+    write(path.strip("/") + "/index.html", layout(a["name"], body, description=a["bio"], path=path,
+          og_type="profile",
+          extra_head=jsonld({"@type": "ProfilePage", "mainEntity": {**author_ld(a), "description": a["bio"]}})
+          + "\n" + breadcrumb_ld((a["name"], path))))
 
 
 # ---------------------------------------------------------------- components
@@ -511,7 +607,7 @@ def build_post(p):
       <h1>{esc(p['title'])}</h1>
       <p class="lead">{esc(p['description'])}</p>
       <div class="post-meta">
-        <span>By the GetsReview team</span><span>{date_line}</span><span>{p['minutes']} min read</span>
+        {byline(p["author"])}<span>{date_line}</span><span>{p['minutes']} min read</span>
         <button class="save-btn save-inline" type="button" aria-pressed="false"
           data-save='{esc(json.dumps({"slug": p["slug"], "title": p["title"], "cat": c["name"]}))}'>{ICONS['bookmark']}<span>Save</span></button>
       </div>
@@ -522,6 +618,7 @@ def build_post(p):
     <p class="disclosure-note">Some links may earn us a commission at no cost to you. <a href="/disclosure/">How we make money</a>.</p>
     {toc_html(p['toc'])}
     <div class="prose">{p['html']}</div>
+    {author_box(p['author'])}
     <aside class="post-nl">
       <h2>Liked this? Get one tip like it every week.</h2>
       {newsletter_form(compact=True)}
@@ -749,7 +846,7 @@ def build_store_review(s):
     <div class="wrap narrow">
       <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/stores/">Store Reviews</a></nav>
       <h1>{esc(s['title'])}</h1>
-      <div class="post-meta"><span>By the GetsReview team</span><span>{date_line}</span><span>{s['minutes']} min read</span></div>
+      <div class="post-meta">{byline(s["author"])}<span>{date_line}</span><span>{s['minutes']} min read</span></div>
     </div>
   </header>
   <div class="wrap narrow post-body">
@@ -766,6 +863,7 @@ def build_store_review(s):
       <h2>Sources</h2><ul>{sources}</ul>
       <p>Policies and scores change. Check the store's own pages before you order, and <a href="/contact/">tell us</a> if something here is out of date.</p>
     </div>
+    {author_box(s['author'])}
   </div>
 </article>
 {deals}
@@ -814,7 +912,7 @@ def build_404():
 
 def build_feeds():
     base = SITE["url"].rstrip("/")
-    urls = ["/"] + [f"/{s}/" for s in CATS] + (["/deals/"] + [f"/deals/{x[0]}/" for x in deal_stores()] if DEALS else []) + (["/stores/"] + [f"/stores/{s['slug']}/" for s in store_reviews] if store_reviews else []) + [f"/{p['slug']}/" for p in pages] + [f"/{p['slug']}/" for p in posts]
+    urls = ["/"] + [f"/{s}/" for s in CATS] + (["/deals/"] + [f"/deals/{x[0]}/" for x in deal_stores()] if DEALS else []) + (["/stores/"] + [f"/stores/{s['slug']}/" for s in store_reviews] if store_reviews else []) + [f"/{p['slug']}/" for p in pages] + [f"/{p['slug']}/" for p in posts] + [author_path(a) for a in active_authors()]
     sm = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")
@@ -853,6 +951,8 @@ def main():
         build_store_index()
     for s in store_reviews:
         build_store_review(s)
+    for a in active_authors():
+        build_author(a)
     build_search()
     build_404()
     build_feeds()

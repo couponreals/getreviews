@@ -368,3 +368,20 @@ svg{width:1.25em;height:1.25em;flex:none}
 .home-deals .deal-grid{grid-template-columns:repeat(4,1fr)}
 .home-deals .disclosure-note{margin:22px 0 0}
 @media (max-width:860px){.home-deals .deal-grid{grid-template-columns:1fr 1fr}}
+
+/* authors */
+.avatar{display:grid;place-items:center;flex:none;width:72px;height:72px;border-radius:50%;object-fit:cover;background:var(--brand-soft);color:var(--brand);font:800 1.4rem var(--serif)}
+.avatar .logo-mark{width:50%;height:50%}
+.author-box{display:flex;gap:20px;align-items:flex-start;margin:48px 0 0;padding-top:28px;border-top:1px solid var(--line)}
+.author-box h2{font-size:1.2rem;margin-bottom:.3em}
+.author-box p{margin:0 0 10px;color:var(--ink-2)}
+.author-role{font-weight:600;font-size:.95rem}
+.author-head{display:flex;gap:28px;align-items:flex-start}
+.author-head .avatar{background:var(--paper);width:120px;height:120px;font-size:2.4rem}
+.author-links{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 16px}
+.author-works+.author-works{padding-top:0}
+@media (max-width:640px){
+  .author-head{flex-direction:column;gap:18px}
+  .author-box{gap:14px}
+  .author-box .avatar{width:56px;height:56px}
+}
