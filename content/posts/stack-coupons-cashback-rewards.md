@@ -4,6 +4,9 @@ description: "Layer store sales, coupons, cashback apps and card rewards on one 
 category: store-guides
 date: 2026-12-21
 icon: "🏷️"
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/4959907/"
+image_alt: "Hands holding a long shopping receipt"
 ---
 
 "Stacking" means using several discounts on the same purchase. Done right, it can turn a regular sale into a great deal. Here's how the layers fit together.

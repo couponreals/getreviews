@@ -4,6 +4,9 @@ description: "Your library card unlocks far more than paper books. Here are the 
 category: free-stuff
 date: 2026-12-21
 icon: "📚"
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/256374/"
+image_alt: "Shelves of books in a public library"
 ---
 
 You can read, listen and watch a lot more for free than most people realize — without shady download sites. The single most valuable tool is one many people haven't used in years: a **library card**.

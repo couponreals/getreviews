@@ -4,6 +4,9 @@ description: "Free samples, birthday rewards, community programs and more — th
 category: free-stuff
 date: 2026-12-21
 icon: "🎁"
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/842876/"
+image_alt: "Open hands holding a small wrapped gift box"
 ---
 
 "Free" offers are everywhere, but many are just ways to collect your data or sign you up for a subscription. These are the categories of freebies that are actually worth it.

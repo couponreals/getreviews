@@ -4,6 +4,9 @@ description: "A beginner-friendly budgeting rule that splits your income into ne
 category: save-money
 date: 2026-12-21
 icon: "📊"
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/4386339/"
+image_alt: "Hand writing a budget in a notebook next to a calculator and a $50 bill"
 ---
 
 If budgeting apps and spreadsheets feel overwhelming, the 50/30/20 rule is a simple place to start. It splits your take-home pay into three buckets.

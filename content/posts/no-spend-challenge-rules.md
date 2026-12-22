@@ -4,7 +4,9 @@ description: "How to run a no-spend month (or week) without feeling miserable â€
 category: save-money
 date: 2026-12-21
 icon: "ðŸš«"
-image_alt: "No-Spend Challenge cover with a white badge and a no-entry sign"
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/3833052/"
+image_alt: "Hand dropping a coin into a clear piggy bank"
 ---
 
 A no-spend challenge is a set period, often a week or a whole month like January, where you stop all non-essential spending. You still pay rent, bills and groceries. What you cut is everything else: takeout, impulse buys, "treat yourself" orders, new clothes you don't need.

@@ -4,6 +4,9 @@ description: "Get the lowest price without driving across town. How price matchi
 category: store-guides
 date: 2026-12-21
 icon: "⚖️"
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/4199489/"
+image_alt: "Shopper checking her phone at a store checkout counter"
 ---
 
 Price matching means a store agrees to sell you an item at a competitor's lower price. It can save you time and money — but every store's rules are different, and policies change.

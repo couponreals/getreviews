@@ -4,6 +4,9 @@ description: "Simple, repeatable habits that lower what you spend on food every 
 category: save-money
 date: 2026-12-21
 icon: "🥕"
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/4971951/"
+image_alt: "Woman pushing a shopping cart through a supermarket aisle"
 ---
 
 Groceries are one of the few big expenses you can change this week. You don't need a binder of coupons — a few habits, repeated, make the biggest difference.

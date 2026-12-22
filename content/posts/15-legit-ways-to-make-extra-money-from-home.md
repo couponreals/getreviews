@@ -5,6 +5,9 @@ category: earn-money
 date: 2026-12-21
 icon: "🏠"
 featured: true
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/4065877/"
+image_alt: "Person working on a laptop at a desk at home"
 ---
 
 Earning from home is real, but the honest version looks less like "passive income overnight" and more like trading time or a skill for money — just without the commute. Below are 15 options sorted from **fastest to start** to **best long-term pay**, with a quick note on what each one really involves.

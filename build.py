@@ -385,7 +385,7 @@ def build_post(p):
     </div>
   </header>
   <div class="wrap narrow post-body">
-    {f'<figure class="post-cover"><img src="{p["image"]}" alt="{esc(p.get("image_alt") or p["title"])}" width="1200" height="630"></figure>' if p.get("image") else ''}
+    {f'<figure class="post-cover"><img src="{p["image"]}" alt="{esc(p.get("image_alt") or p["title"])}" width="1200" height="630">{f'<figcaption>Photo via <a href="{esc(p["image_source"])}" rel="noopener" target="_blank">{esc(p.get("image_credit") or "Pexels")}</a></figcaption>' if p.get("image_source") else ''}</figure>' if p.get("image") else ''}
     <p class="disclosure-note">Some links may earn us a commission at no cost to you. <a href="/disclosure/">How we make money</a>.</p>
     {toc_html(p['toc'])}
     <div class="prose">{p['html']}</div>

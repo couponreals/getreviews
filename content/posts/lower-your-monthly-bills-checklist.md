@@ -4,6 +4,9 @@ description: "Go through your recurring costs one by one — phone, internet, in
 category: save-money
 date: 2026-12-21
 icon: "🧾"
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/5900137/"
+image_alt: "Stressed woman holding a stack of bills to her forehead"
 ---
 
 Cutting a recurring bill is the best kind of saving: you do the work once and keep the savings every month. Set aside an afternoon, grab your last two bank statements, and work through this checklist.

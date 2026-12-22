@@ -4,7 +4,9 @@ description: "How to return gifts without a receipt at Walmart, Target, Amazon, 
 category: store-guides
 date: 2026-12-22
 icon: "🎁"
-image_alt: "How to Return Gifts Without a Receipt cover with a white badge and a wrapped gift"
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/6969967/"
+image_alt: "Store worker handing a paper shopping bag to a customer"
 ---
 
 Wrong size, wrong color, or a second air fryer? If you're wondering how to return gifts without a receipt, the short answer is that many big stores will still help you. You just need to know what to bring and what to expect. In most cases you'll get store credit or a gift card instead of cash, and you may need to show a photo ID.

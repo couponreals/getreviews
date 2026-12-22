@@ -4,6 +4,9 @@ description: "Fake jobs and get-rich-quick schemes follow the same patterns. Lea
 category: earn-money
 date: 2026-12-21
 icon: "🚩"
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/5697256/"
+image_alt: "The words Scam Alert written in chalk on a black background"
 ---
 
 When money is tight, an offer that promises fast, easy income is hard to ignore — and scammers know it. The good news: most work-from-home scams share the same handful of tells. If you see even one of these, slow down.

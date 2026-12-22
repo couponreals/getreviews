@@ -4,6 +4,9 @@ description: "How survey sites really pay, why you get screened out, and how to 
 category: earn-money
 date: 2026-12-21
 icon: "📋"
+image_credit: "Pexels"
+image_source: "https://www.pexels.com/photo/7821686/"
+image_alt: "Person filling out a paper questionnaire with a pen"
 ---
 
 Paid surveys are one of the most searched ways to make money online — and one of the most misunderstood. They're legitimate, but they are **pocket money, not a paycheck**. Here's what to know before you sign up.
