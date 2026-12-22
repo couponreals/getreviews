@@ -12,7 +12,7 @@ import re
 import shutil
 import time
 import urllib.request
-from urllib.parse import urlsplit
+from urllib.parse import quote, urlsplit
 from pathlib import Path
 
 DEST = Path(__file__).resolve().parent.parent / "feeds" / "auto"
@@ -58,7 +58,8 @@ def main():
             try:
                 if not url.startswith("https://"):
                     raise ValueError("not an https URL")
-                req = urllib.request.Request(url, headers={"User-Agent": "feed-fetcher/1.0"})
+                # Awin's links can hold characters such as | that browsers encode but urllib doesn't.
+                req = urllib.request.Request(quote(url, safe="/:?&=%,+;~"), headers={"User-Agent": "feed-fetcher/1.0"})
                 with urllib.request.urlopen(req, timeout=300) as r, open(tmp, "wb") as f:
                     shutil.copyfileobj(r, f)
                 if not tmp.stat().st_size:
