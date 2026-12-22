@@ -48,6 +48,7 @@ Tác giả khai báo ở mục `authors` trong `site.yml` (tên, vai trò, ảnh
 - Bài không ghi tác giả sẽ dùng `default_author`. Muốn chọn người khác, thêm `author: <slug>` vào phần đầu bài.
 - Ảnh vuông, lưu tại `static/images/authors/<slug>.jpg`. Không có ảnh thì hiện chữ cái đầu của tên.
 - Chỉ ghi tên, ảnh và kinh nghiệm có thật.
+- Bút danh phải có `pen_name: true` và ghi rõ trong `bio` đó là bút danh. Dữ liệu cho Google khi đó ghi tác giả là GetsReview.
 
 ## Cài đặt chung
 Sửa `site.yml`: tên site, email liên hệ, link mạng xã hội, link form newsletter (`newsletter_action`), tên và mô tả các chuyên mục.

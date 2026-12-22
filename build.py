@@ -275,6 +275,8 @@ def breadcrumb_ld(*trail):
 
 
 def author_ld(a):
+    if a.get("pen_name"):       # not a real individual, so the site itself is credited
+        return {"@type": "Organization", "name": SITE["name"], "url": SITE["url"].rstrip("/") + "/about/"}
     data = {"@type": "Organization" if a.get("team") else "Person", "name": a["name"],
             "url": SITE["url"].rstrip("/") + author_path(a)}
     if a.get("photo"):
@@ -363,10 +365,10 @@ def build_author(a):
   </div>
 </section>
 {sections}"""
+    profile = "" if a.get("pen_name") else jsonld(
+        {"@type": "ProfilePage", "mainEntity": {**author_ld(a), "description": a["bio"]}}) + "\n"
     write(path.strip("/") + "/index.html", layout(a["name"], body, description=a["bio"], path=path,
-          og_type="profile",
-          extra_head=jsonld({"@type": "ProfilePage", "mainEntity": {**author_ld(a), "description": a["bio"]}})
-          + "\n" + breadcrumb_ld((a["name"], path))))
+          extra_head=profile + breadcrumb_ld((a["name"], path))))
 
 
 # ---------------------------------------------------------------- components
