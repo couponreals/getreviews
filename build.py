@@ -318,9 +318,11 @@ def home_deals():
     skip = {s.get("deals_store") for s in store_reviews if s["verdict"] == "skip"}
     picks, names, images = [], set(), set()
     for d in DEALS:
-        if d["store"] in skip or d["name"].lower() in names or d["image"] in images:
+        # The first three words catch the same product in another shade or pack size.
+        product = (d["store"], tuple(re.findall(r"\w+", d["name"].lower())[:3]))
+        if d["store"] in skip or product in names or d["image"] in images:
             continue
-        names.add(d["name"].lower())
+        names.add(product)
         images.add(d["image"])
         picks.append(d)
     picks = mix(picks, 8)
