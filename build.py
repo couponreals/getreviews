@@ -313,6 +313,27 @@ def home_faqs():
     return html_, f'<script type="application/ld+json">{json.dumps(ld)}</script>'
 
 
+def home_deals():
+    """Eight deals from different stores, leaving out stores our own review says to skip."""
+    skip = {s.get("deals_store") for s in store_reviews if s["verdict"] == "skip"}
+    picks, names, images = [], set(), set()
+    for d in DEALS:
+        if d["store"] in skip or d["name"].lower() in names or d["image"] in images:
+            continue
+        names.add(d["name"].lower())
+        images.add(d["image"])
+        picks.append(d)
+    picks = mix(picks, 8)
+    if not picks:
+        return ""
+    print("Home page deals:", "; ".join(f"{d['off']}% {d['store']} | {d['name'][:60]} | {money(d['price'], d['currency'])}" for d in picks))
+    return f"""<section class="wrap section home-deals">
+  <div class="section-head"><h2>Latest deals</h2><a class="more" href="/deals/">See all deals {ICONS['arrow']}</a></div>
+  <div class="deal-grid">{''.join(deal_card(d) for d in picks)}</div>
+  <p class="disclosure-note">We may earn a commission if you buy through these links, at no cost to you (<a href="/disclosure/">how we make money</a>). Prices come from the stores and can change. We haven't tested these products.</p>
+</section>"""
+
+
 def build_home():
     faq_html, faq_ld = home_faqs()
     by_cat = {s: [p for p in posts if p["category"] == s] for s in CATS}
@@ -352,6 +373,8 @@ def build_home():
   <div class="section-head"><h2>The best of GetsReview</h2><p>Our most useful guides, sorted by what you're trying to do.</p></div>
   <div class="best-grid">{grid}</div>
 </section>
+
+{home_deals()}
 
 <section class="promise">
   <div class="wrap promise-inner">
