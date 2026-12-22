@@ -24,7 +24,7 @@ Nội dung bài... Dùng ## cho tiêu đề mục (sẽ tự tạo mục lục).
 4. Bấm **Commit changes**. Khoảng 1–2 phút sau bài sẽ lên trang.
 
 ## Trang Deals (product feed của Awin)
-Trang `getsreview.com/deals/` tự lấy sản phẩm đang giảm giá từ product feed. Khi chưa có deal nào, trang không hiện trên menu. Có hai cách nạp feed:
+Trang `getsreview.com/deals/` tự lấy sản phẩm đang giảm giá từ product feed. Mỗi cửa hàng có trang riêng, ví dụ `/deals/stylevana/`. Khi chưa có deal nào, trang không hiện trên menu. Có hai cách nạp feed:
 
 1. **Tải file lên:** trong Awin vào Toolbox → Create-a-Feed, tải file CSV (nén gzip), rồi tải file đó vào thư mục `feeds/` trên GitHub.
 2. **Tự động mỗi ngày:** sao chép link tải feed ở bước cuối của Create-a-Feed, rồi lưu vào Settings → Secrets and variables → Actions với tên `AWIN_FEED_URLS` (mỗi dòng một link). Link này chứa mã riêng, không đưa vào file trong repo vì repo công khai.

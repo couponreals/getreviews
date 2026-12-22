@@ -61,31 +61,47 @@
     });
   });
 
-  // Deals page
-  var grid = document.querySelector(".deal-grid");
-  if (grid) {
-    var PAGE = 24, shown = PAGE, cards = Array.prototype.slice.call(grid.children);
-    var dq = document.getElementById("deal-q"), ds = document.getElementById("deal-store"), dsort = document.getElementById("deal-sort");
-    var dstatus = document.querySelector(".deal-status"), more = document.querySelector(".deal-more button");
-    var num = function (c, k) { return parseFloat(c.getAttribute("data-" + k)); };
-    var draw = function () {
-      var terms = dq.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
-      var hits = cards.filter(function (c) {
-        var text = c.querySelector("h2").textContent.toLowerCase() + " " + c.getAttribute("data-store").toLowerCase();
-        return (!ds.value || c.getAttribute("data-store") === ds.value) && terms.every(function (t) { return text.indexOf(t) >= 0; });
-      }).sort(function (a, b) {
-        if (dsort.value === "low") return num(a, "price") - num(b, "price");
-        if (dsort.value === "high") return num(b, "price") - num(a, "price");
-        return num(b, "off") - num(a, "off");
+  // Deals pages: the listed products are plain HTML; searching or sorting loads the full list
+  document.querySelectorAll(".deal-browser").forEach(function (box) {
+    var PAGE = 48, shown = PAGE, all = null, loading = false, timer;
+    var input = box.querySelector(".deal-q"), sort = box.querySelector(".deal-sort");
+    var results = box.querySelector(".deal-results"), first = box.querySelector(".deal-first");
+    var status = box.querySelector(".deal-status"), more = box.querySelector(".deal-more button");
+    // Fields: 0 name, 1 store, 2 discount, 3 price, 4 price text, 5 old price text, 6 link, 7 image, 8 end date
+    function card(d) {
+      return '<article class="deal"><a href="' + escapeHtml(d[6]) + '" rel="sponsored nofollow noopener" target="_blank"><div class="deal-img"><img src="' +
+        escapeHtml(d[7]) + '" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="deal-off">' + d[2] + '% off</span></div><div class="deal-body"><span class="eyebrow">' +
+        escapeHtml(d[1]) + "</span><h3>" + escapeHtml(d[0]) + '</h3><p class="deal-price"><b>' + escapeHtml(d[4]) + '</b> <s><span class="sr-only">Was </span>' + escapeHtml(d[5]) + "</s></p>" +
+        (d[8] ? '<span class="deal-ends">Ends ' + escapeHtml(d[8]) + "</span>" : "") + '<span class="deal-go">See it at the store</span></div></a></article>';
+    }
+    function draw() {
+      var terms = input.value.toLowerCase().trim().split(/\s+/).filter(Boolean), by = sort ? sort.value : "off";
+      var active = terms.length > 0 || by !== "off";
+      results.hidden = !active; first.hidden = active;
+      if (!active) { status.textContent = ""; return; }
+      if (!all) {
+        status.textContent = "Loading deals…";
+        if (loading) return;
+        loading = true;
+        fetch(box.getAttribute("data-src")).then(function (r) { if (!r.ok) throw r; return r.json(); })
+          .then(function (j) { all = j; loading = false; draw(); })
+          .catch(function () { loading = false; results.hidden = true; first.hidden = false; status.textContent = "The search couldn't load. Check your connection and try again."; });
+        return;
+      }
+      var hits = all.filter(function (d) {
+        var text = (d[0] + " " + d[1]).toLowerCase();
+        return terms.every(function (t) { return text.indexOf(t) >= 0; });
       });
-      grid.replaceChildren.apply(grid, hits.slice(0, shown));
-      dstatus.textContent = hits.length ? hits.length + " deal" + (hits.length === 1 ? "" : "s") : "No deals match. Try another word or store.";
+      if (by !== "off") hits.sort(function (a, b) { return by === "low" ? a[3] - b[3] : b[3] - a[3]; });
+      results.firstElementChild.innerHTML = hits.slice(0, shown).map(card).join("");
+      status.textContent = hits.length ? hits.length.toLocaleString("en-US") + " deal" + (hits.length === 1 ? "" : "s") : "No deals match. Try another word.";
       more.hidden = hits.length <= shown;
-    };
-    [dq, ds, dsort].forEach(function (el) { el.addEventListener("input", function () { shown = PAGE; draw(); }); });
+    }
+    input.addEventListener("input", function () { shown = PAGE; clearTimeout(timer); timer = setTimeout(draw, 150); });
+    if (sort) sort.addEventListener("change", function () { shown = PAGE; draw(); });
     more.addEventListener("click", function () { shown += PAGE; draw(); });
     draw();
-  }
+  });
 
   // Search page
   var q = document.getElementById("q");

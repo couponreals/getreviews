@@ -20,7 +20,7 @@ from pathlib import Path
 import markdown
 import yaml
 
-from deals import load_deals, money
+from deals import load_deals, mix, money
 
 ROOT = Path(__file__).parent
 
@@ -422,14 +422,14 @@ def build_page(p):
           path=f"/{p['slug']}/", active=p["slug"]))
 
 
-def deal_card(d):
+def deal_card(d):       # static/assets/main.js draws the same card for search results
     ends = f'<span class="deal-ends">Ends {fmt_date(d["ends"])}</span>' if d["ends"] else ""
-    return f"""<article class="deal" data-store="{esc(d['store'])}" data-off="{d['off']}" data-price="{d['price']:.2f}">
+    return f"""<article class="deal">
   <a href="{esc(d['link'])}" rel="sponsored nofollow noopener" target="_blank">
     <div class="deal-img"><img src="{esc(d['image'])}" alt="" loading="lazy" referrerpolicy="no-referrer"><span class="deal-off">{d['off']}% off</span></div>
     <div class="deal-body">
       <span class="eyebrow">{esc(d['store'])}</span>
-      <h2>{esc(d['name'])}</h2>
+      <h3>{esc(d['name'])}</h3>
       <p class="deal-price"><b>{money(d['price'], d['currency'])}</b> <s><span class="sr-only">Was </span>{money(d['old'], d['currency'])}</s></p>
       {ends}
       <span class="deal-go">See it at the store {ICONS['arrow']}</span>
@@ -438,37 +438,102 @@ def deal_card(d):
 </article>"""
 
 
-def build_deals():
-    desc = "Products marked down by the stores we partner with, with the current price, the original price and the discount side by side."
-    if DEALS:
-        stores = "".join(f"<option>{esc(s)}</option>" for s in sorted({d["store"] for d in DEALS}, key=str.lower))
-        # Sorting by price only makes sense when every price is in the same currency.
-        by_price = "" if len({d["currency"] for d in DEALS}) > 1 else \
-            '<option value="low">Price: low to high</option><option value="high">Price: high to low</option>'
-        content = f"""<form class="deal-filters" onsubmit="return false">
-    <label>Find a product<input type="search" id="deal-q" placeholder="e.g. suitcase" autocomplete="off"></label>
-    <label>Store<select id="deal-store"><option value="">All stores</option>{stores}</select></label>
-    <label>Sort by<select id="deal-sort"><option value="off">Biggest discount</option>{by_price}</select></label>
-  </form>
-  <p class="deal-status" aria-live="polite">{len(DEALS)} deal{'s' if len(DEALS) != 1 else ''}</p>
-  <div class="deal-grid">{''.join(deal_card(d) for d in DEALS)}</div>
-  <p class="deal-more"><button type="button" class="btn btn-accent" hidden>Show more deals</button></p>"""
-    else:
-        content = '<p>There are no deals to show right now. In the meantime, our <a href="/save-money/">money-saving guides</a> are a good place to start.</p>'
+def deal_json(deals):
+    return json.dumps([[d["name"], d["store"], d["off"], d["price"], money(d["price"], d["currency"]),
+                        money(d["old"], d["currency"]), d["link"], d["image"],
+                        fmt_date(d["ends"]) if d["ends"] else ""] for d in deals],
+                      ensure_ascii=False, separators=(",", ":"))
+
+
+def deal_page(path, title, lead, content, *, crumbs="", heading=None, index=True):
     body = f"""
 <section class="page-hero">
   <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <span>Deals</span></nav>
-    <h1>Deals</h1>
-    <p class="lead">{esc(desc)}</p>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / {crumbs or '<span>Deals</span>'}</nav>
+    <h1>{esc(heading or title)}</h1>
+    <p class="lead">{esc(lead)}</p>
   </div>
 </section>
 <section class="wrap section deals">
   <p class="disclosure-note">We may earn a commission if you buy through these links, at no cost to you (<a href="/disclosure/">how we make money</a>). Prices and discounts come from the stores and can change at any time, so check them before you pay. We haven't tested these products.</p>
   {content}
 </section>"""
-    write("deals/index.html", layout("Deals", body, description=desc, path="/deals/", active="deals",
-          extra_head="" if DEALS else '<meta name="robots" content="noindex">'))
+    write(path.strip("/") + "/index.html", layout(title, body, description=lead, path=path, active="deals",
+          extra_head="" if index else '<meta name="robots" content="noindex,follow">'))
+
+
+def pager(base, n, last):
+    """Links to the first, last and neighbouring pages."""
+    if last == 1:
+        return ""
+    url = lambda k: base if k == 1 else f"{base}{k}/"
+    out, before = [], 0
+    for k in sorted({1, last, *range(max(1, n - 1), min(last, n + 1) + 1)}):
+        if k - before > 1:
+            out.append("<span>…</span>")
+        out.append(f'<a href="{url(k)}" aria-label="Page {k}"{" aria-current=page" if k == n else ""}>{k}</a>')
+        before = k
+    prev = f'<a href="{url(n - 1)}" rel="prev">Previous</a>' if n > 1 else ""
+    nxt = f'<a href="{url(n + 1)}" rel="next">Next</a>' if n < last else ""
+    return f'<nav class="pager" aria-label="Pages">{prev}{"".join(out)}{nxt}</nav>'
+
+
+def deal_stores():
+    """[(slug, name, deals)] with the largest stores first."""
+    groups = {}
+    for d in DEALS:
+        groups.setdefault(d["store"], []).append(d)
+    out, used = [], set()
+    for name, items in sorted(groups.items(), key=lambda x: (-len(x[1]), x[0].lower())):
+        base = slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-") or "store"
+        k = 2
+        while slug in used:
+            slug, k = f"{base}-{k}", k + 1
+        used.add(slug)
+        out.append((slug, name, items))
+    return out
+
+
+def deal_browser(src, first, count, sort=False):
+    """Search box over the ready-made list; the full data is only fetched when someone uses it."""
+    order = """<label>Sort by<select class="deal-sort"><option value="off">Biggest discount</option>
+      <option value="low">Price: low to high</option><option value="high">Price: high to low</option></select></label>""" if sort else ""
+    return f"""<div class="deal-browser" data-src="{src}">
+  <form class="deal-filters" onsubmit="return false">
+    <label>Find a product<input type="search" class="deal-q" placeholder="Search {count:,} deals" autocomplete="off"></label>{order}
+  </form>
+  <p class="deal-status" aria-live="polite"></p>
+  <div class="deal-results" hidden><div class="deal-grid"></div>
+    <p class="deal-more"><button type="button" class="btn btn-accent">Show more deals</button></p></div>
+  <div class="deal-first">{first}</div>
+</div>"""
+
+
+def build_deals():
+    lead = "Products marked down by the stores we partner with, with the current price, the original price and the discount side by side."
+    if not DEALS:
+        deal_page("/deals/", "Deals", lead, '<p>There are no deals to show right now. In the meantime, our <a href="/save-money/">money-saving guides</a> are a good place to start.</p>', index=False)
+        return
+    size = max(1, (SITE.get("deals") or {}).get("per_page", 48))
+    stores = deal_stores()
+    write("deals/all.json", deal_json(DEALS))
+    cards = "".join(f"""<a class="store-card" href="/deals/{slug}/"><b>{esc(name)}</b>
+      <span>{len(items):,} deal{'s' if len(items) != 1 else ''}, up to {items[0]['off']}% off</span></a>""" for slug, name, items in stores)
+    first = f"""<h2>Shop by store</h2><div class="store-grid">{cards}</div>
+    <h2>Biggest discounts</h2><div class="deal-grid">{''.join(deal_card(d) for d in mix(DEALS, 24))}</div>"""
+    deal_page("/deals/", "Deals", lead, deal_browser("/deals/all.json", first, len(DEALS)))
+    for slug, name, items in stores:
+        base, last = f"/deals/{slug}/", math.ceil(len(items) / size)
+        write(f"deals/{slug}/all.json", deal_json(items))
+        one_currency = len({d["currency"] for d in items}) == 1
+        for n in range(1, last + 1):
+            grid = f'<div class="deal-grid">{"".join(deal_card(d) for d in items[(n - 1) * size:n * size])}</div>{pager(base, n, last)}'
+            deal_page(base if n == 1 else f"{base}{n}/",
+                      f"{name} Deals" + (f", Page {n}" if n > 1 else ""),
+                      f"{len(items):,} {name} product{'s' if len(items) != 1 else ''} on sale, up to {items[0]['off']}% off the original price.",
+                      deal_browser(f"{base}all.json", grid, len(items), sort=one_currency),
+                      heading=f"{name} deals", index=n == 1,
+                      crumbs=f'<a href="/deals/">Deals</a> / <span>{esc(name)}</span>')
 
 
 def build_search():
@@ -504,7 +569,7 @@ def build_404():
 
 def build_feeds():
     base = SITE["url"].rstrip("/")
-    urls = ["/"] + [f"/{s}/" for s in CATS] + (["/deals/"] if DEALS else []) + [f"/{p['slug']}/" for p in pages] + [f"/{p['slug']}/" for p in posts]
+    urls = ["/"] + [f"/{s}/" for s in CATS] + (["/deals/"] + [f"/deals/{x[0]}/" for x in deal_stores()] if DEALS else []) + [f"/{p['slug']}/" for p in pages] + [f"/{p['slug']}/" for p in posts]
     sm = "".join(f"<url><loc>{base}{u}</loc></url>" for u in urls)
     write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     write("robots.txt", f"User-agent: *\nAllow: /\nSitemap: {base}/sitemap.xml\n")

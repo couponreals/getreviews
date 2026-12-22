@@ -123,6 +123,7 @@ def read_deal(r, cfg, today):
         price = parse_price(get("search_price", "price", "store_price"))
         old = parse_price(get("product_price_old")) or parse_price(get("rrp_price"))
         start, end = get("valid_from"), get("valid_to")
+    shown_store = re.sub(r"\s*(\([A-Z]{2}\)|affiliate program(me)?)\s*$", "", store, flags=re.I) or "Online store"
     if not name or not price:
         return None, "missing name or price"
 
@@ -160,7 +161,7 @@ def read_deal(r, cfg, today):
     image = web_url(get("merchant_image_url", "large_image", "image_link", "aw_image_url"))
     if not image:
         return None, "no image"
-    return {"name": name, "store": store or "Online store", "price": price, "old": old, "off": off,
+    return {"name": name, "store": shown_store, "price": price, "old": old, "off": off,
             "currency": currency, "link": link, "image": re.sub(r"^http:", "https:", image),
             "ends": end}, None
 
@@ -168,10 +169,9 @@ def read_deal(r, cfg, today):
 def load_deals(folder, cfg, today=None):
     today = today or date.today()
     folder = Path(folder)
-    per_store = cfg.get("max_per_store", 60)
     files = [p for p in sorted(folder.glob("*")) + sorted((folder / "auto").glob("*"))
              if p.is_file() and p.suffix.lower() in (".csv", ".gz", ".zip", ".txt", ".tsv", ".jsonl", ".feed")]
-    best = {}       # (store, product) -> deal
+    best = {}       # (store, product, photo) -> deal
     for path in files:
         if path.parent.name == "auto" and time.time() - path.stat().st_mtime > AUTO_MAX_AGE_DAYS * 86400:
             print(f"::warning::{path.name}: download is too old, skipped")
@@ -184,28 +184,26 @@ def load_deals(folder, cfg, today=None):
                     skipped[why] += 1
                     continue
                 kept += 1
-                # Sizes and colours of one product share a name: keep the biggest discount.
-                key = (d["store"], d["name"].lower())
+                # Sizes of one product share a name and a photo: keep the biggest discount.
+                key = (d["store"], d["name"].lower(), d["image"])
                 if key not in best or d["off"] > best[key]["off"]:
                     best[key] = d
         except Exception as e:      # one bad feed must not take the whole site down
             print(f"::warning::{path.name}: could not read the whole feed ({e})")
         detail = ", ".join(f"{n} {why}" for why, n in skipped.most_common())
         print(f"Feed {path.name}: {kept} deals" + (f"; left out: {detail}" if detail else ""))
-    ranked, count, images = [], Counter(), set()
-    for d in sorted(best.values(), key=lambda d: (-d["off"], d["name"])):
-        if count[d["store"]] >= per_store or d["image"] in images:
-            continue
-        count[d["store"]] += 1
-        images.add(d["image"])
-        ranked.append((count[d["store"]], d))
-    # Every store's best deal first, then every store's second best, and so on,
-    # so that one store with huge discounts doesn't fill the page.
-    ranked.sort(key=lambda x: (x[0], -x[1]["off"]))
-    out = sorted((d for _, d in ranked[:cfg.get("max_total", 240)]), key=lambda d: -d["off"])
+    out = sorted(best.values(), key=lambda d: (-d["off"], d["name"]))
     if out:
-        print("On the page, by store:", ", ".join(f"{s} {n}" for s, n in Counter(d["store"] for d in out).most_common()))
+        print("By store:", ", ".join(f"{s} {n}" for s, n in Counter(d["store"] for d in out).most_common()))
         print("By currency:", dict(Counter(d["currency"] or "unknown" for d in out)))
-        for d in out[::max(1, len(out) // 20)]:
-            print(f"  e.g. {d['off']}% {d['store']} | {d['name'][:80]} | {money(d['price'], d['currency'])} was {money(d['old'], d['currency'])} | {urlsplit(d['image']).hostname}")
     return out
+
+
+def mix(deals, size):
+    """The best deal of every store, then every store's second best, and so on."""
+    seen, ranked = Counter(), []
+    for d in deals:
+        seen[d["store"]] += 1
+        ranked.append((seen[d["store"]], d))
+    ranked.sort(key=lambda x: (x[0], -x[1]["off"]))
+    return sorted((d for _, d in ranked[:size]), key=lambda d: -d["off"])
