@@ -43,6 +43,6 @@ deals:
   max_discount: 90          # anything above this is usually a mistake in the feed
   max_per_store: 60
   max_total: 240
-  currencies: []            # e.g. [USD] to show only prices in US dollars; empty = all
+  currencies: [USD]         # only prices in these currencies; [] = all
   exclude_stores: ["Joy Love Dolls"]
   exclude_words: ["sex toy", "sex doll", "vibrator", "dildo", "vape", "e-cigarette"]
