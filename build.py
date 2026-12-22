@@ -97,15 +97,22 @@ ICONS = {
 
 
 def nav_links(active=""):
-    items = [(f"/{c['slug']}/", c["name"], c["slug"]) for c in SITE["categories"]]
+    def link(u, n, k):
+        return f'<a href="{u}"{" aria-current=page" if k == active else ""}>{esc(n)}</a>'
+    cats = SITE["categories"]
+    on = any(c["slug"] == active for c in cats)
+    chevron = ('<svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" '
+               'stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>')
+    topics = (f'<div class="nav-drop{" is-active" if on else ""}">'
+              f'<button type="button" class="nav-drop-btn" aria-expanded="false" aria-haspopup="true">Topics {chevron}</button>'
+              f'<div class="nav-drop-menu">{"".join(link("/" + c["slug"] + "/", c["name"], c["slug"]) for c in cats)}</div></div>')
+    items = []
     if DEALS:
         items.append(("/deals/", "Deals", "deals"))
     if store_reviews:
         items.append(("/stores/", "Store Reviews", "stores"))
     items.append(("/about/", "About", "about"))
-    return "".join(
-        f'<a href="{u}"{" aria-current=page" if k == active else ""}>{esc(n)}</a>'
-        for u, n, k in items)
+    return topics + "".join(link(*i) for i in items)
 
 
 def newsletter_form(compact=False):

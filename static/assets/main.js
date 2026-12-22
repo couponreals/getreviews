@@ -12,6 +12,22 @@
     toggle.setAttribute("aria-expanded", open ? "true" : "false");
   });
 
+  // Topics dropdown
+  document.querySelectorAll(".nav-drop").forEach(function (drop) {
+    var btn = drop.querySelector(".nav-drop-btn");
+    btn.addEventListener("click", function (e) {
+      e.stopPropagation();
+      var open = drop.classList.toggle("open");
+      btn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+    document.addEventListener("click", function (e) {
+      if (!drop.contains(e.target)) { drop.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); }
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" && drop.classList.contains("open")) { drop.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); btn.focus(); }
+    });
+  });
+
   // Saved for later
   var panel = document.querySelector(".saved-panel"), scrim = document.querySelector(".scrim");
   var listEl = document.querySelector(".saved-list"), emptyEl = document.querySelector(".saved-empty");
