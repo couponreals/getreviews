@@ -827,9 +827,8 @@ REVIEW_STEPS = [
 
 
 def review_panel(s):
-    """Author, review steps and real dates, beside a store review."""
-    a = s["author"]
-    role = f"<span>{esc(a['role'])}</span>" if a.get("role") else ""
+    """Who reviews, the review steps and real dates, beside a store review."""
+    team = AUTHORS["team"]      # the panel credits the team, not a pen name
     steps = "".join(f"""<li><details name="review-step"><summary>{esc(name)}</summary><p>{esc(text)}</p></details></li>"""
                     for name, text in REVIEW_STEPS)
     dates = [("Last updated" if s.get("updated") else "Published", fmt_date(s.get("updated") or s["date"]))]
@@ -838,7 +837,7 @@ def review_panel(s):
     rows = "".join(f"<div><dt>{k}</dt><dd>{esc(v)}</dd></div>" for k, v in dates)
     return f"""<aside class="review-panel" aria-labelledby="review-h">
       <h2 id="review-h">How we review</h2>
-      <a class="review-author" href="{author_path(a)}">{author_avatar(a)}<span><b>{esc(a['name'])}</b>{role}</span></a>
+      <a class="review-author" href="/about/">{author_avatar(team)}<b>{esc(team['name'])}</b></a>
       <h3>Our {len(REVIEW_STEPS)}-step process</h3>
       <ol class="review-steps">{steps}</ol>
       <dl class="review-dates">{rows}</dl>
