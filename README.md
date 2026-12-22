@@ -21,6 +21,8 @@ featured: false             # true = bài nổi bật trên trang chủ
 Nội dung bài... Dùng ## cho tiêu đề mục (sẽ tự tạo mục lục).
 ```
 
+   `date` là bắt buộc. Khi sửa nội dung bài cũ, thêm `updated` với đúng ngày sửa: ngày này hiện trên bài và trong dữ liệu Article cho Google. Schema Article và BreadcrumbList được tạo tự động cho mọi bài.
+
 4. Bấm **Commit changes**. Khoảng 1–2 phút sau bài sẽ lên trang.
 
 ## Trang Deals (product feed của Awin)

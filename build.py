@@ -56,7 +56,7 @@ def read_md(path):
     d = meta.get("date")
     if isinstance(d, str):
         d = datetime.strptime(d, "%Y-%m-%d").date()
-    meta["date"] = d or date.today()
+    meta["date"] = d
     if not meta.get("image") and (ROOT / "static/images" / f"{meta['slug']}.jpg").exists():
         meta["image"] = f"/images/{meta['slug']}.jpg"
     if "updated" in meta and isinstance(meta["updated"], str):
@@ -64,17 +64,31 @@ def read_md(path):
     return meta
 
 
-posts = sorted((read_md(p) for p in (ROOT / "content/posts").glob("*.md")),
+def read_dated(folder):
+    """Articles and store reviews, which must say when they were really published."""
+    items = [read_md(p) for p in (ROOT / "content" / folder).glob("*.md")]
+    for p in items:
+        if not p["date"]:
+            raise SystemExit(f"{p['slug']}: add the publish date to the front matter, e.g. date: 2026-12-21")
+    return items
+
+
+posts = sorted(read_dated("posts"),
                key=lambda p: (p["date"], p["title"]), reverse=True)
 pages = [read_md(p) for p in (ROOT / "content/pages").glob("*.md")]
 VERDICTS = {"good": "Good option", "care": "Buy with care", "skip": "Not recommended"}
-store_reviews = sorted((read_md(p) for p in (ROOT / "content/stores").glob("*.md")), key=lambda s: s["name"].lower())
+store_reviews = sorted(read_dated("stores"), key=lambda s: s["name"].lower())
 for s in store_reviews:
     if s.get("verdict") not in VERDICTS:
         raise SystemExit(f"Store {s['slug']}: verdict must be one of {', '.join(VERDICTS)}")
 for p in posts:
     if p.get("category") not in CATS:
         raise SystemExit(f"Unknown category '{p.get('category')}' in post {p['slug']}")
+
+
+for p in posts + store_reviews:
+    if p.get("updated") and p["updated"] < p["date"]:
+        raise SystemExit(f"{p['slug']}: updated is earlier than date")
 
 
 DEALS = load_deals(ROOT / "feeds", SITE.get("deals") or {})
@@ -230,6 +244,33 @@ def layout(title, body, *, description=None, path="/", active="", og_type="websi
 </body>
 </html>
 """
+
+
+# ---------------------------------------------------------------- structured data
+def jsonld(data):
+    text = json.dumps({"@context": "https://schema.org", **data}).replace("<", "\\u003c")
+    return f'<script type="application/ld+json">{text}</script>'
+
+
+def breadcrumb_ld(*trail):
+    """BreadcrumbList for (name, path) pairs from the first level under Home down to the page itself."""
+    base = SITE["url"].rstrip("/")
+    return jsonld({"@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": i, "name": name, "item": base + path}
+        for i, (name, path) in enumerate((("Home", "/"),) + trail, 1)]})
+
+
+def article_ld(p, path):
+    """Article data for a post or store review. dateModified only moves when front matter has `updated`."""
+    base = SITE["url"].rstrip("/")
+    data = {"@type": "Article", "headline": p["title"], "description": p["description"],
+            "datePublished": p["date"].isoformat(), "dateModified": (p.get("updated") or p["date"]).isoformat(),
+            "author": {"@type": "Organization", "name": SITE["name"], "url": base + "/about/"},
+            "publisher": {"@type": "Organization", "name": SITE["name"], "url": base + "/"},
+            "mainEntityOfPage": base + path}
+    if p.get("image"):
+        data["image"] = [base + p["image"]]
+    return jsonld(data)
 
 
 # ---------------------------------------------------------------- components
@@ -444,7 +485,8 @@ def build_category(slug, c):
   <div class="card-grid">{''.join(post_card(p) for p in items) or '<p>New guides are on the way.</p>'}</div>
   <div class="other-cats"><span>More topics:</span>{others}</div>
 </section>"""
-    write(f"{slug}/index.html", layout(c["name"], body, description=c["blurb"], path=f"/{slug}/", active=slug))
+    write(f"{slug}/index.html", layout(c["name"], body, description=c["blurb"], path=f"/{slug}/", active=slug,
+          extra_head=breadcrumb_ld((c["name"], f"/{slug}/"))))
 
 
 def toc_html(tokens):
@@ -461,14 +503,6 @@ def build_post(p):
         related += [q for q in posts if q is not p and q not in related][:3 - len(related)]
     updated = p.get("updated")
     date_line = f"Updated {fmt_date(updated)}" if updated else f"Published {fmt_date(p['date'])}"
-    ld = {"@context": "https://schema.org", "@type": "Article", "headline": p["title"],
-          "description": p["description"], "datePublished": p["date"].isoformat(),
-          "dateModified": (updated or p["date"]).isoformat(),
-          "author": {"@type": "Organization", "name": SITE["name"]},
-          "publisher": {"@type": "Organization", "name": SITE["name"]},
-          "mainEntityOfPage": f"{SITE['url']}/{p['slug']}/"}
-    if p.get("image"):
-        ld["image"] = SITE["url"].rstrip("/") + p["image"]
     body = f"""
 <article class="post">
   <header class="post-head cat-{c['slug']}">
@@ -500,7 +534,8 @@ def build_post(p):
 </section>"""
     write(f"{p['slug']}/index.html", layout(p["title"], body, description=p["description"],
           path=f"/{p['slug']}/", active=c["slug"], og_type="article",
-          extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>', image=p.get("image")))
+          extra_head=article_ld(p, f"/{p['slug']}/") + "\n" + breadcrumb_ld((c["name"], f"/{c['slug']}/"), (p["title"], f"/{p['slug']}/")),
+          image=p.get("image")))
 
 
 def build_page(p):
@@ -536,11 +571,11 @@ def deal_json(deals):
                       ensure_ascii=False, separators=(",", ":"))
 
 
-def deal_page(path, title, lead, content, *, crumbs="", heading=None, index=True):
+def deal_page(path, title, lead, content, *, store=None, heading=None, index=True):
     body = f"""
 <section class="page-hero">
   <div class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / {crumbs or '<span>Deals</span>'}</nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / {f'<a href="/deals/">Deals</a> / <span>{esc(store)}</span>' if store else '<span>Deals</span>'}</nav>
     <h1>{esc(heading or title)}</h1>
     <p class="lead">{esc(lead)}</p>
   </div>
@@ -550,7 +585,7 @@ def deal_page(path, title, lead, content, *, crumbs="", heading=None, index=True
   {content}
 </section>"""
     write(path.strip("/") + "/index.html", layout(title, body, description=lead, path=path, active="deals",
-          extra_head="" if index else '<meta name="robots" content="noindex,follow">'))
+          extra_head=breadcrumb_ld(("Deals", "/deals/"), *([(store, path)] if store else [])) if index else '<meta name="robots" content="noindex,follow">'))
 
 
 def pager(base, n, last):
@@ -626,7 +661,7 @@ def build_deals():
                       f"{len(items):,} {name} product{'s' if len(items) != 1 else ''} on sale, up to {items[0]['off']}% off the original price.",
                       review + deal_browser(f"{base}all.json", grid, len(items), sort=one_currency),
                       heading=f"{name} deals", index=n == 1,
-                      crumbs=f'<a href="/deals/">Deals</a> / <span>{esc(name)}</span>')
+                      store=name)
 
 
 # ---------------------------------------------------------------- store reviews
@@ -679,19 +714,14 @@ def build_store_index():
     <p>We may earn a commission from some of these stores. That doesn't change our view, and we don't put a shop button on stores we don't recommend. <a href="/disclosure/">How we make money</a>.</p>
   </div>
 </section>"""
-    write("stores/index.html", layout("Store Reviews", body, description=lead, path="/stores/", active="stores"))
+    write("stores/index.html", layout("Store Reviews", body, description=lead, path="/stores/", active="stores",
+          extra_head=breadcrumb_ld(("Store Reviews", "/stores/"))))
 
 
 def build_store_review(s):
     path = f"/stores/{s['slug']}/"
     changed = s.get("updated") or s["date"]
     date_line = f"{'Updated' if s.get('updated') else 'Published'} {fmt_date(changed)}"
-    ld = {"@context": "https://schema.org", "@type": "Article", "headline": s["title"], "description": s["description"],
-          "datePublished": s["date"].isoformat(), "dateModified": changed.isoformat(),
-          "author": {"@type": "Organization", "name": SITE["name"]},
-          "publisher": {"@type": "Organization", "name": SITE["name"]}, "mainEntityOfPage": SITE["url"].rstrip("/") + path}
-    if s.get("image"):
-        ld["image"] = SITE["url"].rstrip("/") + s["image"]
     facts = "".join(f"<div><dt>{esc(k)}</dt><dd>{esc(str(v))}</dd></div>" for k, v in s["facts"].items())
     t = s.get("trustpilot")
     if t:
@@ -745,7 +775,7 @@ def build_store_review(s):
 </section>"""
     write(path.strip("/") + "/index.html", layout(s["title"], body, description=s["description"], path=path, active="stores",
           og_type="article", image=s.get("image"),
-          extra_head=f'<script type="application/ld+json">{json.dumps(ld)}</script>'))
+          extra_head=article_ld(s, path) + "\n" + breadcrumb_ld(("Store Reviews", "/stores/"), (s["title"], path))))
 
 
 def build_search():
