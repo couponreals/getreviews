@@ -27,6 +27,12 @@ def shape(url):
              "publisher", "feedList", "awin", "create-a-feed", "affiliate"}
     path = "/".join(s if s in known or not s else "*" for s in parts.path.split("/"))
     host = parts.hostname or ""
+    # Sizes only: "fid 12 items/70 chars" tells a too long link from a broken one.
+    seg = parts.path.split("/")
+    sizes = ", ".join(f"{k} {v.count(',') + 1} items/{len(v)} chars" for k, v in zip(seg, seg[1:])
+                      if k in ("language", "cid", "fid", "bid", "columns", "delimiter", "adultcontent"))
+    odd = "".join(sorted(set(re.sub(r"[\w/:,.%-]", "", url))))
+    path += f" ({len(url)} chars; {sizes}; unusual characters: {ascii(odd)})"
     return f"{host if host.endswith('awin.com') else '(not an awin.com address)'} {path}{' ?*' if parts.query else ''}"
 
 
