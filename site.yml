@@ -39,17 +39,13 @@ categories:
 # Author profiles: shown on every article and store review, with a page at /authors/<slug>/.
 # An article uses default_author unless its front matter says author: <slug>.
 # Only write what is true: real name, real photo, real experience.
-default_author: linda-gottfried
+default_author: team
 authors:
-  - slug: linda-gottfried
-    pen_name: true          # not a real individual: the bio must say so, and Google data credits GetsReview
-    name: Linda Gottfried
-    role: GetsReview pen name
-    bio: Linda Gottfried is a pen name used by the GetsReview editorial team. We name our sources in every store review. Some links earn us a commission, which never decides what we recommend.
   - slug: team
     team: true              # leave this line out for a person
     name: GetsReview Team
-    bio: We write the guides and store reviews on GetsReview, and we name our sources in every store review. Some links earn us a commission, which never decides what we recommend.
+    bio: We research stores and deals across multiple categories. We look at store policies, buyer feedback, and value to help readers make confident purchasing decisions.
+    old_slugs: [linda-gottfried]    # earlier profile addresses that now lead here
   # - slug: jane-doe
   #   name: Jane Doe
   #   role: Editor

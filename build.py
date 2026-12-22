@@ -275,8 +275,6 @@ def breadcrumb_ld(*trail):
 
 
 def author_ld(a):
-    if a.get("pen_name"):       # not a real individual, so the site itself is credited
-        return {"@type": "Organization", "name": SITE["name"], "url": SITE["url"].rstrip("/") + "/about/"}
     data = {"@type": "Organization" if a.get("team") else "Person", "name": a["name"],
             "url": SITE["url"].rstrip("/") + author_path(a)}
     if a.get("photo"):
@@ -339,6 +337,22 @@ def active_authors():
     return [a for a in AUTHORS.values() if any(author_works(a))]
 
 
+def build_redirect(old, new):
+    """GitHub Pages has no server redirects, so the old address gets a page that forwards at once."""
+    url = SITE["url"].rstrip("/") + new
+    write(old.strip("/") + "/index.html", f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>This page has moved</title>
+<link rel="canonical" href="{url}">
+<meta http-equiv="refresh" content="0; url={new}">
+</head>
+<body><p>This page has moved to <a href="{new}">{url}</a>.</p></body>
+</html>
+""")
+
+
 def build_author(a):
     guides, reviews = author_works(a)
     path = author_path(a)
@@ -365,7 +379,7 @@ def build_author(a):
   </div>
 </section>
 {sections}"""
-    profile = "" if a.get("pen_name") else jsonld(
+    profile = jsonld(
         {"@type": "ProfilePage", "mainEntity": {**author_ld(a), "description": a["bio"]}}) + "\n"
     write(path.strip("/") + "/index.html", layout(a["name"], body, description=a["bio"], path=path,
           extra_head=profile + breadcrumb_ld((a["name"], path))))
@@ -828,7 +842,7 @@ REVIEW_STEPS = [
 
 def review_panel(s):
     """Who reviews, the review steps and real dates, beside a store review."""
-    team = AUTHORS["team"]      # the panel credits the team, not a pen name
+    team = AUTHORS["team"]
     steps = "".join(f"""<li><details name="review-step"><summary>{esc(name)}</summary><p>{esc(text)}</p></details></li>"""
                     for name, text in REVIEW_STEPS)
     dates = [("Last updated" if s.get("updated") else "Published", fmt_date(s.get("updated") or s["date"]))]
@@ -986,6 +1000,8 @@ def main():
         build_store_review(s)
     for a in active_authors():
         build_author(a)
+        for old in a.get("old_slugs") or []:
+            build_redirect(f"/authors/{old}/", author_path(a))
     build_search()
     build_404()
     build_feeds()
