@@ -4,6 +4,7 @@ title: "YesStyle Review: Shipping, Returns and What to Know First"
 description: "Is YesStyle legit? What U.S. shoppers should know about shipping from Hong Kong, returns on opened beauty products, tariffs and customer feedback."
 summary: "Large, long-running Asian beauty and fashion shop. Good for unopened skincare you already know you like."
 sells: "Korean and Asian beauty, fashion, accessories"
+category: beauty
 verdict: good
 deals_store: YesStyle.com
 awin_id: 63156

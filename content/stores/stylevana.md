@@ -4,6 +4,7 @@ title: "Stylevana Review: Popular K-Beauty Shop, Mixed Delivery Record"
 description: "Is Stylevana legit? A look at its U.S. shipping, 14-day return policy and why so many customers complain about delays, before you order K-beauty."
 summary: "Popular K-beauty shop with a poor Trustpilot score. Delays and missing orders are common complaints."
 sells: "Korean and Asian beauty"
+category: beauty
 verdict: care
 deals_store: Stylevana
 awin_id: 90791

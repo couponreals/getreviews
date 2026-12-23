@@ -119,6 +119,27 @@
     draw();
   });
 
+  // Store Reviews: the category links show one group; without JavaScript they jump to it
+  var cats = document.querySelector(".store-cats");
+  if (cats) {
+    var chips = Array.prototype.slice.call(cats.querySelectorAll("a"));
+    var pick = function () {
+      var slug = location.hash.slice(1);
+      if (!chips.some(function (a) { return a.dataset.cat === slug; })) slug = "";
+      chips.forEach(function (a) { if (a.dataset.cat === slug) a.setAttribute("aria-current", "true"); else a.removeAttribute("aria-current"); });
+      document.querySelectorAll(".store-group, .store-table tbody tr").forEach(function (el) { el.hidden = !!slug && el.dataset.cat !== slug; });
+    };
+    cats.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      e.preventDefault();
+      history.replaceState(null, "", a.dataset.cat ? "#" + a.dataset.cat : location.pathname);
+      pick();
+    });
+    window.addEventListener("hashchange", pick);
+    pick();
+  }
+
   // Search page
   var q = document.getElementById("q");
   if (q) {

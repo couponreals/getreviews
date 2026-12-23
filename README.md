@@ -36,6 +36,7 @@ Khi tạo feed nhớ chọn đủ các cột (Select All). Sản phẩm chỉ đ
 ## Thêm trang đánh giá cửa hàng (Store Reviews)
 Mỗi cửa hàng là một file trong `content/stores/`, ví dụ `yesstyle.md` sẽ thành `getsreview.com/stores/yesstyle/`. Cách nhanh nhất là chép một file có sẵn rồi sửa.
 
+- `category`: nhóm ngành hàng, chọn một `slug` trong mục `store_categories` của `site.yml` (`beauty`, `designer-fashion`, `watches`, `home-kitchen`). Muốn có nhóm mới, thêm vào mục đó; nhóm chưa có cửa hàng sẽ không hiện.
 - `verdict`: `good` (Good option), `care` (Buy with care) hoặc `skip` (Not recommended). Trang `skip` không có nút mua hàng và không hiện deal.
 - `deals_store`: tên cửa hàng đúng như trên trang Deals, để tự nối hai trang với nhau.
 - `awin_id`: mã advertiser trên Awin, dùng cho nút "Visit".

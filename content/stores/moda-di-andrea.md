@@ -4,6 +4,7 @@ title: "Moda Di Andrea Review: Paris Designer Boutique, Costs to Know"
 description: "Is Moda Di Andrea legit? What U.S. shoppers should know about this Paris designer store: 30-day returns, the $40 return fee, customs and reviews."
 summary: "Paris boutique with strong customer reviews. U.S. returns can cost $40, and customs fees are on you."
 sells: "Designer shoes, bags, clothing"
+category: designer-fashion
 verdict: good
 deals_store: Moda Di Andrea
 awin_id: 30595

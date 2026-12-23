@@ -36,6 +36,22 @@ categories:
     icon: "🛒"
     blurb: How to shop smarter — coupons, cashback, price matching and store policies.
 
+# Store Reviews page (/stores/): stores are grouped in this order.
+# Each file in content/stores/ picks one with "category: <slug>". Empty groups stay hidden.
+store_categories:
+  - slug: beauty
+    name: Beauty & Skincare
+    blurb: Korean and Asian skincare, makeup and beauty shops.
+  - slug: designer-fashion
+    name: Designer Fashion
+    blurb: Online stores for designer shoes, bags and clothing.
+  - slug: watches
+    name: Watches
+    blurb: Online stores for fashion and designer watches.
+  - slug: home-kitchen
+    name: Home & Kitchen
+    blurb: Small appliances, coffee machines and things for the home.
+
 # Author profiles: shown on every article and store review, with a page at /authors/<slug>/.
 # An article uses default_author unless its front matter says author: <slug>.
 # Only write what is true: real name, real photo, real experience.

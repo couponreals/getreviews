@@ -4,6 +4,7 @@ title: "Drestige Review: Italian Designer Fashion, With Import Rules to Check"
 description: "Is Drestige legit? What to know about this Italian designer fashion store: partner sellers, U.S. customs duties, 14-day returns and customer feedback."
 summary: "Discounted designer shoes, bags and clothing from Italy. Check duties and return costs before you buy."
 sells: "Designer shoes, bags, clothing"
+category: designer-fashion
 verdict: care
 deals_store: Drestige US
 awin_id: 48737

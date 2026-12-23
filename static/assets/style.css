@@ -418,3 +418,14 @@ svg{width:1.25em;height:1.25em;flex:none}
 @media (max-width:1000px){
   .review-panel{max-width:760px;margin-top:36px}
 }
+/* store reviews grouped by category */
+.store-cats{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:40px;scroll-margin-top:90px}
+.store-cats span{color:var(--ink-2);font-size:.85rem}
+.store-cats [aria-current]{background:var(--brand);color:#fff}
+.store-cats [aria-current] span{color:#d5e8e0}
+.store-group{display:grid;grid-template-columns:260px 1fr;gap:20px 40px;padding:36px 0;border-top:1px solid var(--line);scroll-margin-top:70px}
+.store-group-head h2{font-size:1.45rem}
+.store-group-head p{margin:0;color:var(--ink-2);font-size:.95rem}
+.store-group .card-grid{grid-template-columns:repeat(2,1fr)}
+@media (max-width:1000px){.store-group{grid-template-columns:1fr}}
+@media (max-width:640px){.store-group .card-grid{grid-template-columns:1fr}.store-cats{margin-bottom:28px}.store-group{padding:28px 0}}

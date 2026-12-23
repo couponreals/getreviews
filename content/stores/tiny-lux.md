@@ -4,6 +4,7 @@ title: "Tiny Lux Review: Why It's a Poor Fit for U.S. Kitchens"
 description: "Tiny Lux sells Philips, Ninja and Tefal appliances from the UK. See why the plug, the voltage and the shipping cost matter for U.S. shoppers."
 summary: "UK appliance shop. Its UK and European models and high U.S. shipping make it a poor fit for American homes."
 sells: "Small appliances, coffee machines"
+category: home-kitchen
 verdict: skip
 verdict_label: Not for most U.S. homes
 deals_store: Tiny Lux

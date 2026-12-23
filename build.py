@@ -78,7 +78,10 @@ posts = sorted(read_dated("posts"),
 pages = [read_md(p) for p in (ROOT / "content/pages").glob("*.md")]
 VERDICTS = {"good": "Good option", "care": "Buy with care", "skip": "Not recommended"}
 store_reviews = sorted(read_dated("stores"), key=lambda s: s["name"].lower())
+STORE_CATS = {c["slug"]: c for c in SITE["store_categories"]}
 for s in store_reviews:
+    if s.get("category") not in STORE_CATS:
+        raise SystemExit(f"Store {s['slug']}: category must be one of {', '.join(STORE_CATS)}")
     if s.get("verdict") not in VERDICTS:
         raise SystemExit(f"Store {s['slug']}: verdict must be one of {', '.join(VERDICTS)}")
 for p in posts:
@@ -804,7 +807,15 @@ def store_review_card(s):
 def build_store_index():
     lead = "What to know before you order: who runs the store, what shipping and returns really cost, and what customers say."
     ranked = sorted(store_reviews, key=lambda s: list(VERDICTS).index(s["verdict"]))
-    rows = "".join(f"""<tr><th scope="row"><a href="/stores/{s['slug']}/">{esc(s['name'])}</a></th><td>{verdict_tag(s)}</td>
+    groups = [(c, [s for s in ranked if s["category"] == slug]) for slug, c in STORE_CATS.items()]
+    groups = [(c, items) for c, items in groups if items]
+    chips = f'<a class="chip" href="#all-stores" data-cat="">All stores <span>{len(ranked)}</span></a>' + "".join(
+        f'<a class="chip" href="#{c["slug"]}" data-cat="{c["slug"]}">{esc(c["name"])} <span>{len(items)}</span></a>' for c, items in groups)
+    sections = "".join(f"""<section class="store-group" id="{c['slug']}" data-cat="{c['slug']}" aria-labelledby="{c['slug']}-h">
+    <div class="store-group-head"><h2 id="{c['slug']}-h">{esc(c['name'])}</h2><p>{esc(c['blurb'])}</p></div>
+    <div class="card-grid">{''.join(store_review_card(s) for s in items)}</div>
+  </section>""" for c, items in groups)
+    rows = "".join(f"""<tr data-cat="{s['category']}"><th scope="row"><a href="/stores/{s['slug']}/">{esc(s['name'])}</a></th><td>{verdict_tag(s)}</td>
       <td>{esc(s['facts'].get('Returns', ''))}</td><td>{trust_text(s)}</td></tr>""" for s in ranked)
     body = f"""
 <section class="page-hero cat-store-guides">
@@ -816,7 +827,8 @@ def build_store_index():
   </div>
 </section>
 <section class="wrap section">
-  <div class="card-grid">{''.join(store_review_card(s) for s in ranked)}</div>
+  <nav class="store-cats" id="all-stores" aria-label="Store categories">{chips}</nav>
+  {sections}
   <h2 class="store-h">Compare the stores</h2>
   <div class="table-scroll" tabindex="0" role="region" aria-label="Store comparison"><table class="store-table">
     <thead><tr><th scope="col">Store</th><th scope="col">Our view</th><th scope="col">Returns</th><th scope="col">Trustpilot score</th></tr></thead>
@@ -883,12 +895,12 @@ def build_store_review(s):
   <div class="deal-grid">{''.join(deal_card(d) for d in items[:4])}</div>
 </section>"""
     others = [o for o in store_reviews if o is not s]
-    others.sort(key=lambda o: (o["sells"] != s["sells"], list(VERDICTS).index(o["verdict"])))
+    others.sort(key=lambda o: (o["category"] != s["category"], list(VERDICTS).index(o["verdict"])))
     body = f"""
 <article class="post">
   <header class="post-head cat-store-guides">
     <div class="wrap">
-      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/stores/">Store Reviews</a></nav>
+      <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/stores/">Store Reviews</a> / <a href="/stores/#{s['category']}">{esc(STORE_CATS[s['category']]['name'])}</a></nav>
       <h1>{esc(s['title'])}</h1>
       <div class="post-meta">{byline(s["author"])}<span>{date_line}</span><span>{s['minutes']} min read</span></div>
     </div>
