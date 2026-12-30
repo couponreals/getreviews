@@ -40,7 +40,7 @@ Mỗi cửa hàng là một file trong `content/stores/`, ví dụ `yesstyle.md`
 - `verdict`: `good` (Good option), `care` (Buy with care) hoặc `skip` (Not recommended). Trang `skip` không có nút mua hàng và không hiện deal.
 - `deals_store`: tên cửa hàng đúng như trên trang Deals, để tự nối hai trang với nhau.
 - `awin_id`: mã advertiser trên Awin, dùng cho nút "Visit".
-- `coupons` (tuỳ chọn): deal và mã giảm giá còn hạn, mỗi dòng `{offer: "$10 off orders over $50", code: SAVE10, note: "...", ends: 2027-01-31}`. `code`, `note`, `ends` có thể bỏ; hết ngày `ends` thì tự ẩn. Phải có `coupons_checked` là ngày đã xem. **Chỉ dùng mã mà điều khoản Awin của cửa hàng cho phép**: nhiều cửa hàng (ví dụ CanvasChamp) cấm đăng mã không được cung cấp qua Awin và có thể huỷ hoa hồng. Cửa hàng không có ưu đãi thì bỏ cả hai, khối coupon sẽ không hiện.
+- `coupons` (tuỳ chọn): một deal hoặc mã giảm giá còn hạn (mỗi bài chỉ hiện một ưu đãi, là dòng đầu tiên còn hạn), dạng `{offer: "$10 off orders over $50", code: SAVE10, note: "...", ends: 2027-01-31}`. `code`, `note`, `ends` có thể bỏ; hết ngày `ends` thì tự ẩn. Phải có `coupons_checked` là ngày đã xem. **Chỉ dùng mã mà điều khoản Awin của cửa hàng cho phép**: nhiều cửa hàng (ví dụ CanvasChamp) cấm đăng mã không được cung cấp qua Awin và có thể huỷ hoa hồng. Cửa hàng không có ưu đãi thì bỏ cả hai, khối coupon sẽ không hiện.
 - Khung "How we review" bên trái bài tự hiện. Các bước nằm ở `REVIEW_STEPS` trong `build.py`, chỉ ghi việc thật sự làm. Ngày lấy từ `updated` (hoặc `date`) và `trustpilot.checked`.
 - `facts`, `pros`, `cons`, `sources`, `trustpilot`: chỉ ghi thông tin có nguồn kiểm chứng được.
 - Ảnh: `python tools/fetch_photo.py content/stores/ten-cua-hang.md <mã ảnh Pexels>`

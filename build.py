@@ -874,21 +874,21 @@ def review_panel(s):
 
 
 def coupon_block(s, link):
-    """Current offers from front matter `coupons`. Hidden without offers, once they end, or for stores we say to skip."""
+    """The first current offer from front matter `coupons`. Hidden without one, once it ends, or for stores we say to skip."""
     today = datetime.now().date()
     offers = [c for c in s.get("coupons") or [] if not c.get("ends") or c["ends"] >= today]
     if not offers or not link:
         return ""
     rows = ""
-    for c in offers:
+    for c in offers[:1]:
         code = f'<button class="coupon-code" type="button" data-code="{esc(str(c["code"]))}"><b>{esc(str(c["code"]))}</b><span aria-live="polite">Copy</span></button>' if c.get("code") else '<span class="coupon-nocode">No code needed</span>'
         note = " ".join(x for x in (c.get("note"), f'Ends {fmt_date(c["ends"])}.' if c.get("ends") else "") if x)
         rows += f"""<li><div><b>{esc(c['offer'])}</b>{f'<p>{esc(note)}</p>' if note else ''}</div>
         <div class="coupon-act">{code}<a class="btn btn-accent btn-small" href="{esc(link)}" rel="sponsored nofollow noopener" target="_blank">Shop this offer</a></div></li>"""
     return f"""<section class="coupons" aria-labelledby="coupons-h">
-      <h2 id="coupons-h">{esc(s['name'])} coupons and deals</h2>
+      <h2 id="coupons-h">{esc(s['name'])} coupon</h2>
       <ul>{rows}</ul>
-      <p class="coupon-note">Checked on {fmt_date(s['coupons_checked'])}. We haven't tested the codes at checkout, and the store can change or end them at any time.</p>
+      <p class="coupon-note">Checked on {fmt_date(s['coupons_checked'])}. We haven't tested it at checkout, and the store can change or end it at any time.</p>
     </section>"""
 
 
