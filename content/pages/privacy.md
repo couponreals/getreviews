@@ -3,7 +3,7 @@ title: Privacy Policy
 description: What information GetsReview collects, how it's used, and the choices you have.
 ---
 
-*Last updated: December 21, 2026*
+*Last updated: December 30, 2026*
 
 Your privacy matters to us. This Privacy Policy explains what information GetsReview ("GetsReview," "we," "us" or "our") collects when you visit getsreview.com (the "Site"), how we use it, and the choices you have.
 
@@ -48,7 +48,7 @@ Cookies are small files stored on your device. The Site itself does not require 
 
 - **Analytics tools**, which help us understand how visitors use the Site.
 - **Affiliate partners**, which use cookies to record that you arrived at their site from ours so they can credit us for a referral.
-- **Advertising partners**, if we display ads.
+- **Advertising partners.** Our banner ads load from the Awin affiliate network, which may set cookies.
 
 You can block or delete cookies in your browser settings. Blocking cookies will not stop you from reading the Site.
 
@@ -58,6 +58,7 @@ The Site relies on some third-party services that may receive basic technical in
 
 - **Hosting:** the Site is hosted on GitHub Pages.
 - **Fonts:** we load web fonts from Google Fonts.
+- **Banner ads:** the images load from Awin, which counts views and clicks.
 - **Email:** if you subscribe, your email address is stored by our newsletter provider.
 
 These providers handle data under their own privacy policies.

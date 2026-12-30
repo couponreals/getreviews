@@ -110,6 +110,12 @@ for p in posts + store_reviews:
     p["author"] = AUTHORS[key]
 
 
+# Banner ads. A store our own review says to skip is never advertised.
+BANNER_SIZES = {"box": (300, 250), "top": (728, 90), "side": (160, 600)}
+_skip = {s["name"].lower() for s in store_reviews if s["verdict"] == "skip"}
+BANNERS = [b for b in yaml.safe_load((ROOT / "banners.yml").read_text(encoding="utf-8")) or [] if b["name"].lower() not in _skip]
+
+
 DEALS = load_deals(ROOT / "feeds", SITE.get("deals") or {})
 
 
@@ -494,6 +500,46 @@ def home_deals():
 </section>"""
 
 
+def banner_urls(b, size):
+    """Awin's own click link and image for one banner."""
+    creative, group = b[size]
+    query = f"s={creative}&v={b['awin_id']}&q={group}&r={SITE['deals']['awin_publisher_id']}"
+    return f"https://www.awin1.com/cread.php?{query}", f"https://www.awin1.com/cshow.php?{query}"
+
+
+def home_banners():
+    """Strip of banners that slides sideways; the second copy makes the loop seamless."""
+    items = [b for b in BANNERS if b.get("box")]
+    if not items:
+        return ""
+
+    def strip(copy):
+        hidden = ' tabindex="-1"' if copy else ""
+        return "".join(
+            f'<a href="{esc(link)}" rel="sponsored nofollow noopener" target="_blank"{hidden}>'
+            f'<img src="{esc(img)}" alt="{"" if copy else esc(b["name"]) + " ad"}" width="300" height="250" fetchpriority="low"></a>'
+            for b in items for link, img in [banner_urls(b, "box")])
+    return f"""<section class="promo-strip" aria-label="Partner store ads">
+  <div class="wrap promo-head"><h2>From our partner stores</h2><p>Ads. We may earn a commission if you buy. <a href="/disclosure/">How we make money</a></p></div>
+  <div class="promo-track"><div class="promo-move" style="--n:{len(items)}"><div class="promo-set">{strip(False)}</div><div class="promo-set" aria-hidden="true">{strip(True)}</div></div></div>
+</section>"""
+
+
+def promo_slot(place, sizes):
+    """Empty banner slot. static/assets/main.js fills it with a random banner on each visit.
+
+    sizes: "size" or "wide-screen size|small-screen size".
+    """
+    return f'<aside class="promo promo-{place}" data-promo="{sizes}" aria-label="Ad"></aside>' if BANNERS else ""
+
+
+def promo_data():
+    if not BANNERS:
+        return ""
+    data = [{"name": b["name"], **{k: banner_urls(b, k) for k in BANNER_SIZES if b.get(k)}} for b in BANNERS]
+    return f'<script type="application/json" id="promo-data">{json.dumps(data)}</script>'
+
+
 def build_home():
     faq_html, faq_ld = home_faqs()
     by_cat = {s: [p for p in posts if p["category"] == s] for s in CATS}
@@ -533,6 +579,8 @@ def build_home():
   <div class="section-head"><h2>The best of GetsReview</h2><p>Our most useful guides, sorted by what you're trying to do.</p></div>
   <div class="best-grid">{grid}</div>
 </section>
+
+{home_banners()}
 
 {home_deals()}
 
@@ -621,6 +669,7 @@ def build_post(p):
     updated = p.get("updated")
     date_line = f"Updated {fmt_date(updated)}" if updated else f"Published {fmt_date(p['date'])}"
     body = f"""
+{promo_slot("top", "top")}
 <article class="post">
   <header class="post-head cat-{c['slug']}">
     <div class="wrap narrow">
@@ -634,6 +683,8 @@ def build_post(p):
       </div>
     </div>
   </header>
+  <div class="post-layout">
+  {promo_slot("left", "side")}
   <div class="wrap narrow post-body">
     {f'<figure class="post-cover"><img src="{p["image"]}" alt="{esc(p.get("image_alt") or p["title"])}" width="1200" height="630">{f'<figcaption>Photo via <a href="{esc(p["image_source"])}" rel="noopener" target="_blank">{esc(p.get("image_credit") or "Pexels")}</a></figcaption>' if p.get("image_source") else ''}</figure>' if p.get("image") else ''}
     <p class="disclosure-note">Some links may earn us a commission at no cost to you. <a href="/disclosure/">How we make money</a>.</p>
@@ -645,7 +696,10 @@ def build_post(p):
       {newsletter_form(compact=True)}
     </aside>
   </div>
+  {promo_slot("right", "side|box")}
+  </div>
 </article>
+{promo_data()}
 <section class="wrap section">
   <div class="section-head"><h2>Keep reading</h2></div>
   <div class="card-grid">{''.join(post_card(q) for q in related)}</div>
@@ -918,6 +972,7 @@ def build_store_review(s):
     others = [o for o in store_reviews if o is not s]
     others.sort(key=lambda o: (o["category"] != s["category"], list(VERDICTS).index(o["verdict"])))
     body = f"""
+{promo_slot("top", "top")}
 <article class="post">
   <header class="post-head cat-store-guides">
     <div class="wrap">
@@ -944,9 +999,11 @@ def build_store_review(s):
     </div>
     {author_box(s['author'])}
     </div>
-    {review_panel(s)}
+    <div class="store-side">{review_panel(s)}{promo_slot("left", "box")}</div>
+    {promo_slot("right", "side|box")}
   </div>
 </article>
+{promo_data()}
 {deals}
 <section class="wrap section">
   <div class="section-head"><h2>More store reviews</h2><a class="more" href="/stores/">See all {ICONS['arrow']}</a></div>

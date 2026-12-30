@@ -48,6 +48,13 @@ Mỗi cửa hàng là một file trong `content/stores/`, ví dụ `yesstyle.md`
 ### Bài đánh giá cửa hàng hằng ngày
 `plan/stores.csv` là danh sách cửa hàng Awin đã chấp nhận, chờ viết. Mỗi ngày một bài được viết theo dòng `planned` đầu tiên, rồi đổi thành `published`; cửa hàng không đủ thông tin kiểm chứng thì ghi `skipped` kèm lý do. Muốn ưu tiên cửa hàng nào, đưa dòng đó lên trên.
 
+## Banner quảng cáo (Awin)
+Danh sách banner nằm trong `banners.yml`, mỗi dòng một cửa hàng. Trang chủ có dải banner chạy ngang; bài viết và bài đánh giá có ô bên trên, bên trái, bên phải, mỗi lần mở trang chọn ngẫu nhiên. Bài mới tự có các ô này.
+
+- Lấy mã ở Awin → Toolbox → My Creative → View Details. Trong đoạn mã, số sau `s=` là mã banner, số sau `v=` là `awin_id`, số sau `q=` là mã nhóm.
+- Kích thước: `box` 300x250, `top` 728x90, `side` 160x600. Cửa hàng thiếu cỡ nào thì bỏ cỡ đó.
+- Tránh banner theo mùa hoặc có hạn, vì chúng không tự gỡ. Cửa hàng bị đánh giá `skip` tự động không hiện.
+
 ## Hồ sơ tác giả
 Tác giả khai báo ở mục `authors` trong `site.yml` (tên, vai trò, ảnh, giới thiệu, link). Mỗi tác giả có trang riêng, ví dụ `getsreview.com/authors/team/`, và khung giới thiệu ở cuối mỗi bài viết và bài đánh giá cửa hàng.
 

@@ -3,7 +3,7 @@ title: Advertiser Disclosure
 description: How GetsReview makes money, and how we keep that separate from what we recommend.
 ---
 
-*Last updated: December 21, 2026*
+*Last updated: December 30, 2026*
 
 GetsReview is free to read. To cover the cost of running the site and researching our guides, we may earn money in the ways described below. We want you to know exactly how that works.
 
@@ -13,7 +13,7 @@ GetsReview is free to read. To cover the cost of running the site and researchin
 Some links on GetsReview are affiliate links. If you click one and then sign up for a service or make a purchase, the company may pay us a commission. **This doesn't cost you anything extra**, and you'll never pay a higher price because you came through our link.
 
 **Advertising.**
-We may display ads on the site, either directly or through an advertising network. Ads are clearly separate from our editorial content.
+We show banner ads from stores we partner with through the Awin affiliate network. They are labeled as ads, picked at random and separate from our editorial content. A banner is not a recommendation, and we may earn a commission if you buy after clicking one.
 
 **Sponsorships.**
 If we ever publish sponsored content, it will be clearly labeled as sponsored at the top of the page.

@@ -140,6 +140,42 @@
     pick();
   }
 
+  // Banner slots: a random store in each, never the same store twice on a page
+  var promoData = document.getElementById("promo-data");
+  if (promoData) {
+    var stores = JSON.parse(promoData.textContent), wide = window.matchMedia("(min-width:1240px)").matches;
+    for (var n = stores.length - 1; n > 0; n--) {
+      var k = Math.floor(Math.random() * (n + 1)), swap = stores[n];
+      stores[n] = stores[k]; stores[k] = swap;
+    }
+    // Side banners go first, because fewer stores have that size
+    Array.prototype.slice.call(document.querySelectorAll("[data-promo]")).map(function (el) {
+      var sizes = el.dataset.promo.split("|");
+      return { el: el, size: wide ? sizes[0] : sizes[sizes.length - 1] };
+    }).filter(function (s) { return getComputedStyle(s.el).display !== "none"; })
+      .sort(function (a, b) { return (b.size === "side") - (a.size === "side"); })
+      .forEach(function (s) {
+        var i = stores.findIndex(function (b) { return b[s.size]; });
+        if (i < 0) { s.el.hidden = true; return; }
+        var b = stores.splice(i, 1)[0], a = document.createElement("a"), img = new Image();
+        a.href = b[s.size][0]; a.target = "_blank"; a.rel = "sponsored nofollow noopener";
+        img.alt = b.name + " ad";
+        img.onerror = function () { s.el.hidden = true; };
+        s.el.classList.add("promo-" + s.size);
+        a.appendChild(img); s.el.appendChild(a);
+        img.src = b[s.size][1];
+      });
+  }
+
+  // Home page strip: drop banners that don't load
+  document.querySelectorAll(".promo-strip img").forEach(function (img) {
+    function drop() {
+      img.parentNode.remove();
+      if (!document.querySelector(".promo-strip img")) document.querySelector(".promo-strip").hidden = true;
+    }
+    if (img.complete && !img.naturalWidth) drop(); else img.addEventListener("error", drop);
+  });
+
   // Copy a coupon code on store reviews
   document.querySelectorAll(".coupon-code").forEach(function (b) {
     b.addEventListener("click", function () {
