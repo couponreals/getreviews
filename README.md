@@ -36,13 +36,17 @@ Khi tạo feed nhớ chọn đủ các cột (Select All). Sản phẩm chỉ đ
 ## Thêm trang đánh giá cửa hàng (Store Reviews)
 Mỗi cửa hàng là một file trong `content/stores/`, ví dụ `yesstyle.md` sẽ thành `getsreview.com/stores/yesstyle/`. Cách nhanh nhất là chép một file có sẵn rồi sửa.
 
-- `category`: nhóm ngành hàng, chọn một `slug` trong mục `store_categories` của `site.yml` (`beauty`, `designer-fashion`, `watches`, `home-kitchen`). Muốn có nhóm mới, thêm vào mục đó; nhóm chưa có cửa hàng sẽ không hiện.
+- `category`: nhóm ngành hàng, chọn một `slug` trong mục `store_categories` của `site.yml` (ví dụ `beauty`, `watches`, `home-kitchen`). Muốn có nhóm mới, thêm vào mục đó; nhóm chưa có cửa hàng sẽ không hiện.
 - `verdict`: `good` (Good option), `care` (Buy with care) hoặc `skip` (Not recommended). Trang `skip` không có nút mua hàng và không hiện deal.
 - `deals_store`: tên cửa hàng đúng như trên trang Deals, để tự nối hai trang với nhau.
 - `awin_id`: mã advertiser trên Awin, dùng cho nút "Visit".
+- `coupons` (tuỳ chọn): deal và mã giảm giá còn hạn, mỗi dòng `{offer: "$10 off orders over $50", code: SAVE10, note: "...", ends: 2027-01-31}`. `code`, `note`, `ends` có thể bỏ; hết ngày `ends` thì tự ẩn. Phải có `coupons_checked` là ngày đã xem. **Chỉ dùng mã mà điều khoản Awin của cửa hàng cho phép**: nhiều cửa hàng (ví dụ CanvasChamp) cấm đăng mã không được cung cấp qua Awin và có thể huỷ hoa hồng. Cửa hàng không có ưu đãi thì bỏ cả hai, khối coupon sẽ không hiện.
 - Khung "How we review" bên trái bài tự hiện. Các bước nằm ở `REVIEW_STEPS` trong `build.py`, chỉ ghi việc thật sự làm. Ngày lấy từ `updated` (hoặc `date`) và `trustpilot.checked`.
 - `facts`, `pros`, `cons`, `sources`, `trustpilot`: chỉ ghi thông tin có nguồn kiểm chứng được.
 - Ảnh: `python tools/fetch_photo.py content/stores/ten-cua-hang.md <mã ảnh Pexels>`
+
+### Bài đánh giá cửa hàng hằng ngày
+`plan/stores.csv` là danh sách cửa hàng Awin đã chấp nhận, chờ viết. Mỗi ngày một bài được viết theo dòng `planned` đầu tiên, rồi đổi thành `published`; cửa hàng không đủ thông tin kiểm chứng thì ghi `skipped` kèm lý do. Muốn ưu tiên cửa hàng nào, đưa dòng đó lên trên.
 
 ## Hồ sơ tác giả
 Tác giả khai báo ở mục `authors` trong `site.yml` (tên, vai trò, ảnh, giới thiệu, link). Mỗi tác giả có trang riêng, ví dụ `getsreview.com/authors/team/`, và khung giới thiệu ở cuối mỗi bài viết và bài đánh giá cửa hàng.

@@ -140,6 +140,24 @@
     pick();
   }
 
+  // Copy a coupon code on store reviews
+  document.querySelectorAll(".coupon-code").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var label = b.querySelector("span");
+      function done(text) {
+        label.textContent = text;
+        setTimeout(function () { label.textContent = "Copy"; }, 2000);
+      }
+      function select() {
+        var r = document.createRange(), sel = getSelection();
+        r.selectNodeContents(b.querySelector("b")); sel.removeAllRanges(); sel.addRange(r);
+        done("Selected");
+      }
+      if (navigator.clipboard) navigator.clipboard.writeText(b.dataset.code).then(function () { done("Copied"); }, select);
+      else select();
+    });
+  });
+
   // Search page
   var q = document.getElementById("q");
   if (q) {

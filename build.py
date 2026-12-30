@@ -84,6 +84,8 @@ for s in store_reviews:
         raise SystemExit(f"Store {s['slug']}: category must be one of {', '.join(STORE_CATS)}")
     if s.get("verdict") not in VERDICTS:
         raise SystemExit(f"Store {s['slug']}: verdict must be one of {', '.join(VERDICTS)}")
+    if s.get("coupons") and not s.get("coupons_checked"):
+        raise SystemExit(f"Store {s['slug']}: add coupons_checked, the date the offers were last checked")
 for p in posts:
     if p.get("category") not in CATS:
         raise SystemExit(f"Unknown category '{p.get('category')}' in post {p['slug']}")
@@ -871,6 +873,25 @@ def review_panel(s):
     </aside>"""
 
 
+def coupon_block(s, link):
+    """Current offers from front matter `coupons`. Hidden without offers, once they end, or for stores we say to skip."""
+    today = datetime.now().date()
+    offers = [c for c in s.get("coupons") or [] if not c.get("ends") or c["ends"] >= today]
+    if not offers or not link:
+        return ""
+    rows = ""
+    for c in offers:
+        code = f'<button class="coupon-code" type="button" data-code="{esc(str(c["code"]))}"><b>{esc(str(c["code"]))}</b><span aria-live="polite">Copy</span></button>' if c.get("code") else '<span class="coupon-nocode">No code needed</span>'
+        note = " ".join(x for x in (c.get("note"), f'Ends {fmt_date(c["ends"])}.' if c.get("ends") else "") if x)
+        rows += f"""<li><div><b>{esc(c['offer'])}</b>{f'<p>{esc(note)}</p>' if note else ''}</div>
+        <div class="coupon-act">{code}<a class="btn btn-accent btn-small" href="{esc(link)}" rel="sponsored nofollow noopener" target="_blank">Shop this offer</a></div></li>"""
+    return f"""<section class="coupons" aria-labelledby="coupons-h">
+      <h2 id="coupons-h">{esc(s['name'])} coupons and deals</h2>
+      <ul>{rows}</ul>
+      <p class="coupon-note">Checked on {fmt_date(s['coupons_checked'])}. We haven't tested the codes at checkout, and the store can change or end them at any time.</p>
+    </section>"""
+
+
 def build_store_review(s):
     path = f"/stores/{s['slug']}/"
     changed = s.get("updated") or s["date"]
@@ -882,7 +903,7 @@ def build_store_review(s):
     lists = "".join(f'<div class="pc pc-{k}"><h2>{h}</h2><ul>{"".join(f"<li>{esc(x)}</li>" for x in s[k])}</ul></div>'
                     for k, h in (("pros", "What we like"), ("cons", "What to watch")))
     sources = "".join(f'<li><a href="{esc(u)}" rel="nofollow noopener" target="_blank">{esc(n)}</a></li>' for n, u in s["sources"])
-    shop = ""
+    shop = link = ""
     if s["verdict"] != "skip" and s.get("awin_id"):
         link = f"https://www.awin1.com/awclick.php?mid={s['awin_id']}&id={SITE['deals']['awin_publisher_id']}"
         shop = f'<a class="btn btn-accent" href="{esc(link)}" rel="sponsored nofollow noopener" target="_blank">Visit {esc(s["name"])}</a>'
@@ -913,6 +934,7 @@ def build_store_review(s):
       {shop}
     </div>
     <p class="disclosure-note">We haven't ordered from this store. This review is based on its published policies and on customer reviews. Some links may earn us a commission at no cost to you. <a href="/disclosure/">How we make money</a>.</p>
+    {coupon_block(s, link)}
     {f'<figure class="post-cover"><img src="{s["image"]}" alt="{esc(s.get("image_alt") or "")}" width="1200" height="630"><figcaption>Stock photo via <a href="{esc(s["image_source"])}" rel="noopener" target="_blank">{esc(s.get("image_credit") or "Pexels")}</a>, not the store itself</figcaption></figure>' if s.get("image") and s.get("image_source") else ''}
     <dl class="store-facts">{facts}</dl>
     <div class="pros-cons">{lists}</div>

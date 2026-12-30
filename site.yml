@@ -51,6 +51,30 @@ store_categories:
   - slug: home-kitchen
     name: Home & Kitchen
     blurb: Small appliances, coffee machines and things for the home.
+  - slug: photo-gifts
+    name: Photo Prints & Gifts
+    blurb: Custom prints, photo gifts and personalized items.
+  - slug: fashion
+    name: Clothing, Shoes & Accessories
+    blurb: Everyday fashion, eyewear, shoes and accessories.
+  - slug: travel-luggage
+    name: Luggage & Travel Gear
+    blurb: Suitcases, bags and travel accessories.
+  - slug: electronics
+    name: Electronics & Office
+    blurb: Gadgets, audio, office supplies and accessories.
+  - slug: auto-outdoor
+    name: Auto & Outdoor
+    blurb: Car parts, e-bikes and outdoor gear.
+  - slug: toys-hobbies
+    name: Toys & Hobbies
+    blurb: Toys, plush, puzzles and craft kits.
+  - slug: food
+    name: Food & Snacks
+    blurb: Meal kits, candy and other food shops.
+  - slug: marketplaces
+    name: Marketplaces
+    blurb: Large stores that sell a bit of everything.
 
 # Author profiles: shown on every article and store review, with a page at /authors/<slug>/.
 # An article uses default_author unless its front matter says author: <slug>.
