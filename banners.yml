@@ -1,7 +1,7 @@
 # Banner ads from Awin (Toolbox > My Creative), shown on the home page, articles and store reviews.
 # Each size is [creative ID, group ID]: the numbers after s= and q= in the code Awin gives you.
-#   box   300x250  home page strip, left of store reviews, below articles on small screens
-#   top   728x90   above articles and store reviews
+#   box   300x250  home page strip, left of store reviews, below articles and at the end of the home page on small screens
+#   top   728x90   above articles and store reviews, end of the home page
 #   side  160x600  left and right of articles on wide screens
 # Leave out a size the store doesn't have. Remove a store here if it leaves Awin or its banner goes out of date.
 - {name: The Futon Shop,  awin_id: 19236, box: [2668057, 392247], top: [2668061, 392247], side: [2668069, 392247]}

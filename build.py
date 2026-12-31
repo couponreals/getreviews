@@ -414,20 +414,6 @@ def post_card(p, size=""):
 </article>"""
 
 
-def help_box():
-    return """<section class="help-box" aria-labelledby="help-h">
-  <div>
-    <h2 id="help-h">Need help with food, rent or bills right now?</h2>
-    <p>If money is an emergency today, these free U.S. services can connect you with local help faster than any side hustle.</p>
-  </div>
-  <ul>
-    <li><a href="https://www.211.org/" rel="noopener" target="_blank"><b>211</b> — local help with housing, utilities and food. Call or text 211.</a></li>
-    <li><a href="https://www.feedingamerica.org/find-your-local-foodbank" rel="noopener" target="_blank"><b>Feeding America</b> — find your nearest food bank.</a></li>
-    <li><a href="https://www.findhelp.org/" rel="noopener" target="_blank"><b>findhelp.org</b> — search free and reduced-cost programs by ZIP code.</a></li>
-  </ul>
-</section>"""
-
-
 # ---------------------------------------------------------------- pages
 def home_faqs():
     email = SITE["contact_email"]
@@ -619,7 +605,8 @@ def build_home():
   </div>
 </section>
 
-<div class="wrap section">{help_box()}</div>
+{promo_slot("home", "top|box")}
+{promo_data()}
 """
     write("index.html", layout(SITE["name"], body, path="/", extra_head=jsonld_site() + "\n" + faq_ld))
 

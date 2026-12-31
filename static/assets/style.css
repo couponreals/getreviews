@@ -135,14 +135,6 @@ svg{width:1.25em;height:1.25em;flex:none}
 .nl-note{flex-basis:100%;margin:2px 0 0 6px;font-size:.85rem;color:var(--ink-2)}
 .nl-form.done input,.nl-form.done button{display:none}
 
-/* help box */
-.help-box{display:grid;grid-template-columns:1fr 1.2fr;gap:32px;background:var(--paper);border:1px solid var(--line);border-left:6px solid #e2715a;border-radius:var(--radius);padding:30px 34px}
-.help-box h2{font-size:1.5rem}
-.help-box p{color:var(--ink-2);margin:0}
-.help-box ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.help-box a{display:block;padding:12px 16px;border-radius:12px;background:var(--bg);color:var(--ink);text-decoration:none;font-size:.95rem}
-.help-box a:hover{background:var(--save)}
-
 /* page + post heads */
 .page-hero,.post-head{background:var(--brand-soft);padding:52px 0 44px;border-bottom:1px solid var(--line)}
 .page-hero.cat-earn-money,.post-head.cat-earn-money{background:var(--earn)}
@@ -218,7 +210,7 @@ svg{width:1.25em;height:1.25em;flex:none}
 @media (max-width:1020px){
   .best-grid{grid-template-columns:1fr 1fr}
   .card-grid{grid-template-columns:1fr 1fr}
-  .promise-inner,.nl-inner,.help-box{grid-template-columns:1fr}
+  .promise-inner,.nl-inner{grid-template-columns:1fr}
   .footer-grid{grid-template-columns:1fr 1fr}
 }
 @media (max-width:1000px){
@@ -239,7 +231,6 @@ svg{width:1.25em;height:1.25em;flex:none}
   .card-wide h3{font-size:1.35rem}
   .hero-inner{padding:52px 18px 40px}
   .footer-grid{grid-template-columns:1fr}
-  .help-box{padding:24px}
 }
 
 /* cover images */
@@ -465,6 +456,8 @@ svg{width:1.25em;height:1.25em;flex:none}
 .promo-side{width:160px;min-height:620px}
 .promo-box{width:300px;min-height:270px}
 .promo-right.promo-box{margin:0 auto 40px}
+.promo-home{margin:64px auto 0}
+.promo-home.promo-top{padding:0 22px}
 .store-side{min-width:0}
 @media (max-width:1239px){.promo-right{display:block;width:300px;min-height:270px;margin:0 auto 40px}}
 @media (min-width:1240px){
