@@ -456,8 +456,10 @@ svg{width:1.25em;height:1.25em;flex:none}
 .promo-side{width:160px;min-height:620px}
 .promo-box{width:300px;min-height:270px}
 .promo-right.promo-box{margin:0 auto 40px}
-.promo-home{margin:64px auto 0}
-.promo-home.promo-top{padding:0 22px}
+.promo-home{max-width:1180px;margin:64px auto 0;padding:0 22px}
+.promo-home a{aspect-ratio:1924/624}
+.promo-home img{height:100%;object-fit:cover;border-radius:var(--radius)}
+@media (max-width:640px){.promo-home{margin-top:44px}.promo-home img{border-radius:10px}}
 .store-side{min-width:0}
 @media (max-width:1239px){.promo-right{display:block;width:300px;min-height:270px;margin:0 auto 40px}}
 @media (min-width:1240px){

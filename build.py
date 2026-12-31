@@ -111,7 +111,7 @@ for p in posts + store_reviews:
 
 
 # Banner ads. A store our own review says to skip is never advertised.
-BANNER_SIZES = {"box": (300, 250), "top": (728, 90), "side": (160, 600)}
+BANNER_SIZES = {"box": (300, 250), "top": (728, 90), "side": (160, 600), "wide": (1924, 624)}
 _skip = {s["name"].lower() for s in store_reviews if s["verdict"] == "skip"}
 BANNERS = [b for b in yaml.safe_load((ROOT / "banners.yml").read_text(encoding="utf-8")) or [] if b["name"].lower() not in _skip]
 
@@ -605,7 +605,7 @@ def build_home():
   </div>
 </section>
 
-{promo_slot("home", "top|box")}
+{promo_slot("home", "wide")}
 {promo_data()}
 """
     write("index.html", layout(SITE["name"], body, path="/", extra_head=jsonld_site() + "\n" + faq_ld))

@@ -52,7 +52,7 @@ Mỗi cửa hàng là một file trong `content/stores/`, ví dụ `yesstyle.md`
 Danh sách banner nằm trong `banners.yml`, mỗi dòng một cửa hàng. Trang chủ có dải banner chạy ngang; bài viết và bài đánh giá có ô bên trên, bên trái, bên phải, mỗi lần mở trang chọn ngẫu nhiên. Bài mới tự có các ô này.
 
 - Lấy mã ở Awin → Toolbox → My Creative → View Details. Trong đoạn mã, số sau `s=` là mã banner, số sau `v=` là `awin_id`, số sau `q=` là mã nhóm.
-- Kích thước: `box` 300x250, `top` 728x90, `side` 160x600. Cửa hàng thiếu cỡ nào thì bỏ cỡ đó.
+- Kích thước: `box` 300x250, `top` 728x90, `side` 160x600, `wide` khoảng 1924x624 (ô cuối trang chủ; Awin không có đúng cỡ này nên lấy banner tỉ lệ gần 3:1, rộng từ 1900px). Cửa hàng thiếu cỡ nào thì bỏ cỡ đó.
 - Tránh banner theo mùa hoặc có hạn, vì chúng không tự gỡ. Cửa hàng bị đánh giá `skip` tự động không hiện.
 
 ## Hồ sơ tác giả

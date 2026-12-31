@@ -1,12 +1,13 @@
 # Banner ads from Awin (Toolbox > My Creative), shown on the home page, articles and store reviews.
 # Each size is [creative ID, group ID]: the numbers after s= and q= in the code Awin gives you.
-#   box   300x250  home page strip, left of store reviews, below articles and at the end of the home page on small screens
-#   top   728x90   above articles and store reviews, end of the home page
+#   box   300x250  home page strip, left of store reviews, below articles
+#   top   728x90   above articles and store reviews
 #   side  160x600  left and right of articles on wide screens
+#   wide  1924x624  end of the home page. Awin has no banner of exactly this size: take one about 3:1, at least 1900 wide
 # Leave out a size the store doesn't have. Remove a store here if it leaves Awin or its banner goes out of date.
 - {name: The Futon Shop,  awin_id: 19236, box: [2668057, 392247], top: [2668061, 392247], side: [2668069, 392247]}
-- {name: Kiwi.com,        awin_id: 19856, box: [2701866, 395821], top: [2701881, 395824], side: [2701886, 395824]}
-- {name: YesStyle,        awin_id: 63156, box: [4476438, 578040], top: [4476440, 578040], side: [4476477, 578040]}
+- {name: Kiwi.com,        awin_id: 19856, box: [2701866, 395821], top: [2701881, 395824], side: [2701886, 395824], wide: [2848071, 409883]}
+- {name: YesStyle,        awin_id: 63156, box: [4476438, 578040], top: [4476440, 578040], side: [4476477, 578040], wide: [4885199, 582450]}
 - {name: Vivint,          awin_id: 21822, box: [3079805, 431819], top: [3079811, 431819], side: [3079813, 431819]}
 - {name: CanvasChamp,     awin_id: 20758, box: [4709090, 598825], top: [4709091, 598825]}
 - {name: Robotime,        awin_id: 93543, box: [4035918, 529378], top: [4035801, 529381], side: [4035312, 529381]}
@@ -14,3 +15,11 @@
 - {name: Movavi,          awin_id: 22979, box: [3389348, 464874], top: [4559855, 585682], side: [4559742, 585682]}
 - {name: NordVPN,         awin_id: 15132, box: [2200139, 341619], top: [2200140, 341619]}
 - {name: Maxpeedingrods,  awin_id: 16673, box: [3315744, 365627], top: [3315747, 365633], side: [3315743, 365624]}
+- {name: NIIMBOT,         awin_id: 44209, wide: [4540206, 519039]}
+- {name: ezpz,            awin_id: 89107, wide: [4058305, 532010]}
+- {name: Moes,            awin_id: 93407, wide: [4298374, 561060]}
+- {name: Olight,          awin_id: 90861, wide: [4426147, 573632]}
+- {name: DHgate,          awin_id: 90689, wide: [4456096, 576397]}
+- {name: Magic Makers,    awin_id: 105007, wide: [4481129, 578455]}
+- {name: Leica Camera,    awin_id: 36118, wide: [4222087, 551214]}
+- {name: Sculpfun,        awin_id: 48841, wide: [4375420, 569788]}
