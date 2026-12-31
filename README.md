@@ -91,3 +91,6 @@ Thêm `image_alt: "mô tả ảnh"` trong phần đầu bài.
 
 ## Kế hoạch từ khoá
 `plan/keywords.csv` liệt kê từ khoá cho từng ngày. Mỗi ngày một bài được viết theo dòng `planned` sớm nhất, rồi đổi thành `published`.
+
+## Từ khoá từ Google Trends
+`python tools/trends.py` lấy các tìm kiếm "Top" và "Rising" (đang tăng) ở Mỹ cho các chủ đề của site, trong 7 ngày và 3 tháng gần nhất. Thêm chủ đề riêng: `python tools/trends.py "gift cards" "tax refund"`. Tác vụ viết bài hằng ngày dùng nó để chọn từ khoá đang lên trước, rồi mới tới `plan/keywords.csv`.
